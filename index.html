@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>펫 획득·합성 및 제작 시스템 - 기획서</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/pretendard/1.3.9/static/pretendard.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#FFF5E0',
+      primaryBorderColor: '#E8C840',
+      primaryTextColor: '#333',
+      lineColor: '#999',
+      secondaryColor: '#F0F0F0',
+      tertiaryColor: '#FAFAFA'
+    }
+  });
+</script>
+<style>
+  :root {
+    --page-width: 1280px;
+    --page-height: 720px;
+    --bg: #FFFFFF;
+    --text: #1A1A1A;
+    --text-sub: #666666;
+    --accent: #C0392B;
+    --border: #D5D5D5;
+    --header-bg: #2C2C2C;
+    --header-text: #FFFFFF;
+    --row-alt: #F8F8F8;
+    --wire-bg: #F0F0F0;
+    --wire-border: #CCCCCC;
+    --wire-accent: #4A90D9;
+    --wire-text: #888888;
+    --wire-dark: #555555;
+    --wire-highlight: #FFD700;
+    --wire-locked: #AAAAAA;
+    --section-divider: #E0E0E0;
+    --note-bg: #FFF9E6;
+    --note-border: #F0D060;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    background: #E8E8E8;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .page {
+    width: var(--page-width);
+    min-height: var(--page-height);
+    background: var(--bg);
+    margin: 24px auto;
+    padding: 48px 56px;
+    position: relative;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .page-number {
+    position: absolute;
+    bottom: 24px;
+    right: 40px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .logo {
+    position: absolute;
+    top: 28px;
+    right: 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 2px;
+  }
+  .logo svg { width: 28px; height: 28px; }
+  .cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(var(--page-height) - 96px);
+    text-align: center;
+  }
+  .cover-icon { width: 120px; height: 120px; margin-bottom: 20px; }
+  .cover-game-title {
+    font-size: 48px; font-weight: 900; color: var(--text);
+    margin-bottom: 8px; letter-spacing: -1px;
+  }
+  .cover-feature-title {
+    font-size: 28px; font-weight: 600; color: var(--text); margin-bottom: 4px;
+  }
+  .cover-version {
+    font-size: 16px; color: var(--accent); font-weight: 600; margin-bottom: 24px;
+  }
+  .cover-divider {
+    width: 200px; height: 1px; background: var(--border); margin-bottom: 20px;
+  }
+  .cover-author { font-size: 16px; color: var(--text-sub); }
+  .section-divider {
+    display: flex; align-items: center; justify-content: center;
+    min-height: calc(var(--page-height) - 96px);
+  }
+  .section-divider h1 {
+    font-size: 40px; font-weight: 800; color: var(--text);
+    padding-bottom: 12px; border-bottom: 3px solid var(--section-divider);
+  }
+  .page-title {
+    font-size: 28px; font-weight: 800; color: var(--text);
+    padding-bottom: 10px; border-bottom: 2px solid var(--accent); margin-bottom: 8px;
+  }
+  .page-subtitle {
+    font-size: 12px; color: var(--accent); margin-bottom: 32px; font-style: italic;
+  }
+  .content-row { display: flex; gap: 40px; align-items: flex-start; }
+  .content-left { flex: 0 0 320px; }
+  .content-right { flex: 1; }
+  .spec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .spec-table thead th {
+    background: var(--header-bg); color: var(--header-text);
+    padding: 10px 14px; text-align: center; font-weight: 600;
+    font-size: 12px; letter-spacing: 0.5px;
+  }
+  .spec-table thead th:first-child { border-radius: 4px 0 0 0; }
+  .spec-table thead th:last-child { border-radius: 0 4px 0 0; }
+  .spec-table tbody td {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    vertical-align: top; text-align: center;
+  }
+  .spec-table tbody td:last-child { text-align: left; line-height: 1.7; }
+  .spec-table tbody tr:nth-child(even) { background: var(--row-alt); }
+  .spec-table .badge-new {
+    display: inline-block; background: var(--accent); color: #fff;
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 3px;
+  }
+  .spec-table .badge-keep {
+    display: inline-block; background: #7F8C8D; color: #fff;
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 3px;
+  }
+  .spec-table .highlight { font-weight: 700; color: var(--accent); }
+  .spec-table .underline {
+    text-decoration: underline; text-decoration-color: var(--accent);
+    text-underline-offset: 2px;
+  }
+  .desc-section { margin-bottom: 24px; }
+  .desc-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+  .desc-list {
+    list-style: disc; padding-left: 20px; font-size: 14px;
+    color: var(--text); line-height: 2;
+  }
+  .desc-list li { margin-bottom: 2px; }
+  .desc-list .sub-list { list-style: circle; padding-left: 20px; margin-top: 2px; }
+  .popup-row {
+    display: flex; gap: 24px; justify-content: center; margin-bottom: 24px;
+  }
+  .popup-item { text-align: center; }
+  .popup-label { font-size: 14px; font-weight: 700; margin-top: 12px; margin-bottom: 4px; }
+  .popup-desc { font-size: 12px; color: var(--text-sub); line-height: 1.6; }
+  .data-table {
+    width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 24px;
+  }
+  .data-table th {
+    background: var(--header-bg); color: var(--header-text);
+    padding: 8px 12px; font-weight: 600; text-align: center;
+  }
+  .data-table .type-row td {
+    background: #EEE; font-size: 11px; color: var(--text-sub);
+    padding: 4px 12px; text-align: center; font-family: 'Courier New', monospace;
+  }
+  .data-table .field-row td {
+    background: #333; color: #fff; padding: 6px 12px;
+    text-align: center; font-weight: 600; font-size: 11px;
+  }
+  .data-table tbody td {
+    padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: center;
+  }
+  .field-desc { font-size: 13px; line-height: 2; padding-left: 8px; }
+  .field-desc .field-name { font-weight: 700; text-decoration: underline; }
+  .field-desc .field-type {
+    color: var(--text-sub); font-family: 'Courier New', monospace; font-size: 12px;
+  }
+  .note-box {
+    background: var(--note-bg); border-left: 4px solid var(--note-border);
+    padding: 12px 16px; font-size: 13px; margin: 16px 0; border-radius: 0 4px 4px 0;
+  }
+  .numbered-indicator { font-size: 11px; font-weight: 700; }
+  .flow-arrow { font-size: 14px; color: var(--text-sub); margin: 0 4px; }
+  .badge-enhance {
+    display: inline-block; background: #4A90D9; color: #fff;
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px;
+  }
+  .mermaid-container {
+    background: #fff; border: 1px solid #E8C840; border-radius: 8px;
+    padding: 20px; margin: 16px 0;
+  }
+  .mermaid-container h3 { color: #2C2C2C; margin-bottom: 4px; font-size: 16px; }
+  .mermaid-container .diagram-desc {
+    font-size: 12px; color: #666; margin-bottom: 12px;
+  }
+  @media print {
+    body { background: #fff; }
+    .page { box-shadow: none; margin: 0; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: COVER -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none">
+      <circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/>
+      <circle cx="12" cy="10" r="1.5" fill="#333"/>
+      <circle cx="20" cy="10" r="1.5" fill="#333"/>
+      <path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/>
+    </svg>
+    FANTÔME
+  </div>
+  <div class="cover">
+    <svg class="cover-icon" viewBox="0 0 120 120">
+      <rect x="10" y="10" width="100" height="100" rx="20" fill="#F0F0F0" stroke="#CCC" stroke-width="2"/>
+      <circle cx="60" cy="48" r="22" fill="#E0E0E0"/>
+      <ellipse cx="48" cy="44" rx="3" ry="4" fill="#333"/>
+      <ellipse cx="72" cy="44" rx="3" ry="4" fill="#333"/>
+      <path d="M50 56 Q60 64 70 56" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="35" y="80" width="50" height="8" rx="4" fill="#D0D0D0"/>
+    </svg>
+    <div class="cover-game-title">운수좋은 날</div>
+    <div class="cover-feature-title">펫 획득·합성 및 제작 시스템</div>
+    <div class="cover-version">Beta 16</div>
+    <div class="cover-divider"></div>
+    <div class="cover-author">기획팀 · 2026-02-17</div>
+  </div>
+  <div class="page-number">1</div>
+</div>
+
+<!-- PAGE 2: SECTION DIVIDER - 펫 뽑기 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="section-divider"><h1>펫 뽑기</h1></div>
+  <div class="page-number">2</div>
+</div>
+
+<!-- PAGE 3: NUMBERED SPEC - 펫 뽑기 화면 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title">펫 뽑기 화면</div>
+  <div class="page-subtitle">상점 내 뽑기 탭에서 펫을 획득하는 메인 진입점입니다.</div>
+
+  <div class="content-row">
+    <div class="content-left">
+      <svg viewBox="0 0 300 580" width="300" style="border:1px solid #ddd; border-radius: 8px; background: #FAFAFA;">
+        <!-- Status Bar -->
+        <rect x="0" y="0" width="300" height="28" fill="#333" rx="8"/>
+        <text x="20" y="18" font-size="10" fill="#fff" font-family="Pretendard, sans-serif">유저닉네임</text>
+        <rect x="180" y="8" width="24" height="12" rx="3" fill="#555"/>
+        <rect x="214" y="8" width="40" height="12" rx="3" fill="#FFD700"/>
+        <rect x="260" y="8" width="30" height="12" rx="3" fill="#555"/>
+
+        <!-- Header -->
+        <rect x="0" y="28" width="300" height="36" fill="#fff" stroke="#DDD" stroke-width="1"/>
+        <text x="16" y="50" font-size="14" fill="#333" font-family="Pretendard, sans-serif" font-weight="700">&lt; 펫 뽑기</text>
+
+        <!-- 1 Currency Display -->
+        <rect x="12" y="72" width="276" height="32" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="72" r="10" fill="#C0392B"/>
+        <text x="8" y="76" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">1</text>
+        <rect x="22" y="78" width="20" height="20" rx="4" fill="#4A90D9"/>
+        <text x="32" y="92" font-size="8" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">&#x1F48E;</text>
+        <text x="50" y="92" font-size="10" fill="#333" font-family="Pretendard, sans-serif" font-weight="600">3,200</text>
+        <rect x="160" y="78" width="20" height="20" rx="4" fill="#27AE60"/>
+        <text x="170" y="92" font-size="8" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">&#x1F3AB;</text>
+        <text x="188" y="92" font-size="10" fill="#333" font-family="Pretendard, sans-serif" font-weight="600">5</text>
+
+        <!-- 2 Gacha Capsule Area -->
+        <rect x="12" y="114" width="276" height="270" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="114" r="10" fill="#C0392B"/>
+        <text x="8" y="118" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">2</text>
+        <rect x="60" y="140" width="180" height="220" rx="16" fill="#F0F0F0" stroke="#DDD" stroke-width="2"/>
+        <rect x="90" y="160" width="120" height="140" rx="12" fill="#E8E8E8"/>
+        <circle cx="150" cy="220" r="40" fill="#D5D5D5" stroke="#CCC" stroke-width="2"/>
+        <text x="150" y="226" font-size="24" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">?</text>
+        <text x="150" y="320" font-size="11" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">터치하여 뽑기 시작</text>
+        <rect x="120" y="340" width="60" height="20" rx="10" fill="#E0E0E0"/>
+        <text x="150" y="354" font-size="8" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">GACHA</text>
+
+        <!-- 3 Probability Info Button -->
+        <circle cx="278" cy="394" r="12" fill="#F0F0F0" stroke="#CCC" stroke-width="1"/>
+        <circle cx="296" cy="388" r="10" fill="#C0392B"/>
+        <text x="296" y="392" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">3</text>
+        <text x="278" y="398" font-size="11" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">i</text>
+
+        <!-- 4 Single Draw Button -->
+        <rect x="12" y="416" width="132" height="44" rx="8" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="416" r="10" fill="#C0392B"/>
+        <text x="8" y="420" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">4</text>
+        <rect x="18" y="422" width="120" height="32" rx="6" fill="#4A90D9"/>
+        <text x="78" y="442" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">1회 뽑기 &#x1F48E;150</text>
+
+        <!-- 5 Ten Draw Button -->
+        <rect x="156" y="416" width="132" height="44" rx="8" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="296" cy="416" r="10" fill="#C0392B"/>
+        <text x="296" y="420" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">5</text>
+        <rect x="162" y="422" width="120" height="32" rx="6" fill="#C0392B"/>
+        <text x="222" y="442" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">10회 뽑기 &#x1F48E;1350</text>
+
+        <!-- Sub Tab Bar -->
+        <rect x="0" y="480" width="300" height="50" fill="#F5F5F5" stroke="#DDD" stroke-width="1"/>
+        <text x="38" y="508" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">장비</text>
+        <rect x="62" y="494" width="50" height="24" rx="4" fill="#C0392B"/>
+        <text x="87" y="510" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">펫 뽑기</text>
+        <text x="150" y="508" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">코스튬</text>
+        <text x="218" y="508" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">스킨</text>
+
+        <!-- Bottom Nav -->
+        <rect x="0" y="530" width="300" height="50" fill="#2C2C2C"/>
+        <text x="30" y="558" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">상점</text>
+        <text x="90" y="558" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">성장</text>
+        <text x="150" y="558" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">내 정보</text>
+        <text x="210" y="558" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">모험</text>
+        <text x="270" y="558" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">연전</text>
+      </svg>
+    </div>
+
+    <div class="content-right">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th style="width:50px;">번호</th>
+            <th style="width:110px;">이름</th>
+            <th style="width:80px;">상태</th>
+            <th>기능 설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>보유 재화 표시</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>상단 우측에 현재 보유 다이아 수량과 뽑기권 수량 표시<br>뽑기권 보유 시 뽑기권 우선 소모</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>뽑기 연출 영역</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>화면 중앙 60% 영역<br>뽑기 전: 뽑기 카드/캡슐 애니메이션 대기 상태<br>뽑기 후: 등급에 따른 연출 후 펫 아이콘 및 이름 표시<br><span class="highlight">10회 뽑기 시: 10개의 결과를 2열 5행 그리드로 표시</span></td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>확률 정보 버튼</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>터치 시 등급별 확률 팝업 출력<br>C / B / A / S / SS 등급별 개별 확률 및 전체 확률 표시<br>법적 고지 문구 포함</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>1회 뽑기 버튼</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>다이아 150개 소모 (뽑기권 1장 우선 소모)<br>재화 부족 시 버튼 비활성화 + 상점 이동 안내 팝업<br>터치 시 뽑기 연출 재생 → 결과 표시</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>10회 뽑기 버튼</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>다이아 1350개 소모 (<span class="highlight">10% 할인 적용</span>, 뽑기권 10장 우선 소모)<br>재화 부족 시 버튼 비활성화 + 상점 이동 안내 팝업<br>터치 시 스킵 가능한 뽑기 연출 → 10개 결과 일괄 표시</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="page-number">3</div>
+</div>
+
+<!-- PAGE 4: DESCRIPTION - 펫 뽑기 규칙 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title">펫 뽑기 규칙</div>
+  <div class="page-subtitle">상점 내 뽑기 탭에서 펫을 획득하는 메인 진입점입니다.</div>
+
+  <div class="content-row">
+    <div class="content-left">
+      <svg viewBox="0 0 300 500" width="300" style="border:1px solid #ddd; border-radius: 8px; background: #FAFAFA;">
+        <rect x="0" y="0" width="300" height="28" fill="#333" rx="8"/>
+        <text x="20" y="18" font-size="10" fill="#fff" font-family="Pretendard, sans-serif">유저닉네임</text>
+        <rect x="214" y="8" width="40" height="12" rx="3" fill="#FFD700"/>
+        <rect x="260" y="8" width="30" height="12" rx="3" fill="#555"/>
+
+        <rect x="0" y="28" width="300" height="36" fill="#fff" stroke="#DDD" stroke-width="1"/>
+        <text x="16" y="50" font-size="14" fill="#333" font-family="Pretendard, sans-serif" font-weight="700">&lt; 펫 뽑기</text>
+
+        <rect x="22" y="72" width="20" height="20" rx="4" fill="#4A90D9"/>
+        <text x="50" y="86" font-size="10" fill="#333" font-family="Pretendard, sans-serif" font-weight="600">3,200</text>
+        <rect x="160" y="72" width="20" height="20" rx="4" fill="#27AE60"/>
+        <text x="188" y="86" font-size="10" fill="#333" font-family="Pretendard, sans-serif" font-weight="600">5</text>
+
+        <rect x="60" y="104" width="180" height="200" rx="16" fill="#F0F0F0" stroke="#DDD" stroke-width="2"/>
+        <circle cx="150" cy="194" r="40" fill="#D5D5D5" stroke="#CCC" stroke-width="2"/>
+        <text x="150" y="200" font-size="24" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">?</text>
+        <text x="150" y="280" font-size="10" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">터치하여 뽑기 시작</text>
+
+        <circle cx="278" cy="318" r="10" fill="#F0F0F0" stroke="#CCC" stroke-width="1"/>
+        <text x="278" y="322" font-size="10" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">i</text>
+
+        <rect x="18" y="340" width="120" height="32" rx="6" fill="#4A90D9"/>
+        <text x="78" y="360" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">1회 뽑기 &#x1F48E;150</text>
+        <rect x="162" y="340" width="120" height="32" rx="6" fill="#C0392B"/>
+        <text x="222" y="360" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">10회 뽑기 &#x1F48E;1350</text>
+
+        <rect x="0" y="400" width="300" height="50" fill="#F5F5F5" stroke="#DDD"/>
+        <rect x="62" y="414" width="50" height="24" rx="4" fill="#C0392B"/>
+        <text x="87" y="430" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">펫 뽑기</text>
+
+        <rect x="0" y="450" width="300" height="50" fill="#2C2C2C"/>
+        <text x="30" y="478" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">상점</text>
+        <text x="150" y="478" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">내 정보</text>
+      </svg>
+    </div>
+
+    <div class="content-right">
+      <div class="desc-section">
+        <div class="desc-title">접근</div>
+        <ul class="desc-list">
+          <li>로비 → 상점 → [펫 뽑기] 탭 터치</li>
+          <li>상점 하단 탭 중 '펫 뽑기' 탭이 별도로 존재</li>
+          <li>펫 뽑기 탭 진입 시 보유 재화 갱신</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">뽑기 규칙</div>
+        <ul class="desc-list">
+          <li>전체 펫 풀: 총 38종 (C 4종 / B 8종 / A 8종 / S 12종 / SS 6종)</li>
+          <li>1회 뽑기: 다이아 150개 또는 뽑기권 1장 소모</li>
+          <li>10회 뽑기: 다이아 1350개 또는 뽑기권 10장 소모 (<span style="color:var(--accent);font-weight:700">10% 할인</span>)</li>
+          <li>SS 등급은 뽑기에서 획득 불가 — 제작 전용</li>
+          <li>뽑기 결과로 이미 보유한 동일 펫이 나올 경우 자동 강화 처리</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">등급별 뽑기 확률</div>
+        <ul class="desc-list">
+          <li>C 등급: <span style="font-weight:700">40%</span></li>
+          <li>B 등급: <span style="font-weight:700">35%</span></li>
+          <li>A 등급: <span style="font-weight:700">20%</span></li>
+          <li>S 등급: <span style="font-weight:700">5%</span></li>
+          <li>SS 등급: 뽑기 불가 (제작 전용)</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">예외 처리</div>
+        <ul class="desc-list">
+          <li>재화 부족 시: 뽑기 버튼 비활성화, 터치 시 '재화가 부족합니다' 팝업 + 상점 이동 버튼</li>
+          <li>10회 뽑기 도중 연결 끊김: 서버에서 결과 확정 후 재접속 시 결과 수령 팝업 출력</li>
+          <li>인벤토리 가득 참: 펫 시스템은 인벤토리 제한 없음 (보유 펫 목록에 자동 추가)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="page-number">4</div>
+</div>
+
+<!-- PAGE 5: POPUP COMPARISON - 뽑기 결과 화면 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title">뽑기 결과 화면</div>
+  <div class="page-subtitle">뽑기 결과에 따라 3가지 상태로 분기합니다.</div>
+
+  <div class="popup-row">
+    <!-- 신규 펫 획득 -->
+    <div class="popup-item">
+      <svg viewBox="0 0 220 360" width="220" style="filter: drop-shadow(0 2px 8px rgba(0,0,0,0.1));">
+        <rect x="10" y="10" width="200" height="340" rx="12" fill="#FFF8E8" stroke="#D4A852" stroke-width="2"/>
+        <rect x="184" y="4" width="28" height="28" rx="4" fill="#C0392B"/>
+        <text x="198" y="24" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">&#x2715;</text>
+        <!-- Grade Badge A -->
+        <rect x="24" y="28" width="28" height="20" rx="4" fill="#27AE60"/>
+        <text x="38" y="42" font-size="10" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">A</text>
+        <text x="60" y="42" font-size="14" fill="#333" font-weight="700" font-family="Pretendard, sans-serif">바람 여우</text>
+        <!-- NEW Badge -->
+        <rect x="70" y="50" width="36" height="16" rx="4" fill="#C0392B"/>
+        <text x="88" y="62" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">NEW</text>
+        <!-- Pet illustration -->
+        <rect x="50" y="76" width="120" height="100" rx="12" fill="#F0E8D8"/>
+        <circle cx="110" cy="120" r="30" fill="#E0D8C8"/>
+        <circle cx="100" cy="114" r="3" fill="#333"/>
+        <circle cx="120" cy="114" r="3" fill="#333"/>
+        <path d="M104 124 Q110 130 116 124" stroke="#333" stroke-width="1.5" fill="none"/>
+        <!-- Pet Name -->
+        <text x="110" y="196" font-size="12" fill="#333" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">바람 여우</text>
+        <text x="110" y="212" font-size="10" fill="#27AE60" text-anchor="middle" font-weight="600" font-family="Pretendard, sans-serif">A등급</text>
+        <!-- Divider -->
+        <line x1="30" y1="224" x2="190" y2="224" stroke="#DDD" stroke-width="1"/>
+        <!-- Skills -->
+        <text x="30" y="244" font-size="9" fill="#999" font-family="Pretendard, sans-serif">액티브 스킬</text>
+        <text x="30" y="260" font-size="11" fill="#333" font-family="Pretendard, sans-serif">바람 칼날</text>
+        <text x="160" y="260" font-size="10" fill="#666" text-anchor="end" font-family="Pretendard, sans-serif">CT 10초</text>
+        <line x1="30" y1="270" x2="190" y2="270" stroke="#EEE" stroke-width="1"/>
+        <text x="30" y="288" font-size="9" fill="#999" font-family="Pretendard, sans-serif">패시브 스킬</text>
+        <text x="30" y="304" font-size="11" fill="#333" font-family="Pretendard, sans-serif">회피율 증가</text>
+        <text x="160" y="304" font-size="10" fill="#666" text-anchor="end" font-family="Pretendard, sans-serif">+3%</text>
+        <!-- Confirm button -->
+        <rect x="30" y="320" width="160" height="24" rx="6" fill="#4A90D9"/>
+        <text x="110" y="336" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">확인</text>
+      </svg>
+      <div class="popup-label">신규 펫 획득</div>
+      <div class="popup-desc">처음 획득한 펫<br>NEW 뱃지 표시</div>
+    </div>
+
+    <!-- 중복 펫 (강화 전환) -->
+    <div class="popup-item">
+      <svg viewBox="0 0 220 360" width="220" style="filter: drop-shadow(0 2px 8px rgba(0,0,0,0.1));">
+        <rect x="10" y="10" width="200" height="340" rx="12" fill="#FFF8E8" stroke="#D4A852" stroke-width="2"/>
+        <rect x="184" y="4" width="28" height="28" rx="4" fill="#C0392B"/>
+        <text x="198" y="24" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">&#x2715;</text>
+        <rect x="24" y="28" width="28" height="20" rx="4" fill="#4A90D9"/>
+        <text x="38" y="42" font-size="10" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B</text>
+        <text x="60" y="42" font-size="14" fill="#333" font-weight="700" font-family="Pretendard, sans-serif">불꽃 고양이</text>
+        <!-- ENHANCE Badge -->
+        <rect x="60" y="50" width="60" height="16" rx="4" fill="#4A90D9"/>
+        <text x="90" y="62" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">ENHANCE</text>
+        <!-- Enhance animation -->
+        <rect x="24" y="76" width="76" height="80" rx="8" fill="#F0E8D8"/>
+        <circle cx="62" cy="110" r="20" fill="#E0D8C8"/>
+        <text x="62" y="114" font-size="8" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">기존</text>
+        <!-- Arrow -->
+        <text x="110" y="116" font-size="20" fill="#C0392B" text-anchor="middle" font-weight="700">&#x2192;</text>
+        <!-- Enhanced pet -->
+        <rect x="120" y="76" width="76" height="80" rx="8" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <circle cx="158" cy="110" r="20" fill="#F0E0A0"/>
+        <text x="158" y="108" font-size="8" fill="#997700" text-anchor="middle" font-family="Pretendard, sans-serif">+1</text>
+        <!-- Stats comparison -->
+        <line x1="30" y1="170" x2="190" y2="170" stroke="#DDD" stroke-width="1"/>
+        <text x="30" y="188" font-size="9" fill="#999" font-family="Pretendard, sans-serif">액티브 쿨타임</text>
+        <text x="110" y="206" font-size="11" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">10초</text>
+        <text x="130" y="206" font-size="14" fill="#C0392B" text-anchor="middle" font-weight="700">&#x2192;</text>
+        <text x="160" y="206" font-size="11" fill="#C0392B" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">8초</text>
+        <line x1="30" y1="218" x2="190" y2="218" stroke="#EEE" stroke-width="1"/>
+        <text x="30" y="236" font-size="9" fill="#999" font-family="Pretendard, sans-serif">패시브 효과</text>
+        <text x="110" y="254" font-size="11" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">HP 1%</text>
+        <text x="130" y="254" font-size="14" fill="#C0392B" text-anchor="middle" font-weight="700">&#x2192;</text>
+        <text x="165" y="254" font-size="11" fill="#C0392B" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">HP 1.5%</text>
+        <!-- Confirm -->
+        <rect x="30" y="320" width="160" height="24" rx="6" fill="#4A90D9"/>
+        <text x="110" y="336" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">확인</text>
+      </svg>
+      <div class="popup-label">중복 펫 획득 (강화 전환)</div>
+      <div class="popup-desc">이미 보유한 펫 중복 획득 시<br>자동 강화 처리 + 스탯 비교</div>
+    </div>
+
+    <!-- 중복 펫 (이미 만강 → 먹이) -->
+    <div class="popup-item">
+      <svg viewBox="0 0 220 360" width="220" style="filter: drop-shadow(0 2px 8px rgba(0,0,0,0.1));">
+        <rect x="10" y="10" width="200" height="340" rx="12" fill="#FFF8E8" stroke="#D4A852" stroke-width="2"/>
+        <rect x="184" y="4" width="28" height="28" rx="4" fill="#C0392B"/>
+        <text x="198" y="24" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">&#x2715;</text>
+        <rect x="24" y="28" width="28" height="20" rx="4" fill="#8E44AD"/>
+        <text x="38" y="42" font-size="10" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">S</text>
+        <text x="60" y="42" font-size="14" fill="#333" font-weight="700" font-family="Pretendard, sans-serif">번개 독수리</text>
+        <!-- MAX Badge -->
+        <rect x="60" y="50" width="36" height="16" rx="4" fill="#FFD700"/>
+        <text x="78" y="62" font-size="9" fill="#333" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">MAX</text>
+        <!-- Pet icon -->
+        <rect x="50" y="76" width="120" height="80" rx="12" fill="#F0E8D8"/>
+        <circle cx="110" cy="110" r="24" fill="#E0D8C8"/>
+        <!-- Conversion arrow -->
+        <line x1="30" y1="170" x2="190" y2="170" stroke="#DDD" stroke-width="1"/>
+        <text x="110" y="192" font-size="11" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">이미 최대 강화 상태입니다</text>
+        <!-- Conversion display -->
+        <rect x="40" y="206" width="140" height="60" rx="8" fill="#F5F5F5" stroke="#DDD" stroke-width="1"/>
+        <text x="110" y="228" font-size="10" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">펫 먹이로 자동 변환</text>
+        <rect x="70" y="238" width="20" height="20" rx="4" fill="#27AE60"/>
+        <text x="80" y="252" font-size="8" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">&#x1F356;</text>
+        <text x="108" y="252" font-size="14" fill="#333" font-weight="700" font-family="Pretendard, sans-serif">x 50</text>
+        <!-- Confirm -->
+        <rect x="30" y="320" width="160" height="24" rx="6" fill="#4A90D9"/>
+        <text x="110" y="336" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">확인</text>
+      </svg>
+      <div class="popup-label">중복 펫 획득 (이미 만강)</div>
+      <div class="popup-desc">만강 펫 중복 시<br>펫 먹이로 자동 변환</div>
+    </div>
+  </div>
+
+  <div class="note-box">
+    &#x2022; 10회 뽑기 결과는 개별 결과를 순차 표시하거나, 일괄 그리드로 표시 (스킵 터치 시 즉시 전체 결과 표시)<br>
+    &#x2022; 중복 펫 강화 시 강화 전후 스탯 비교가 팝업 내에 표시됨<br>
+    &#x2022; 만강 펫 중복 시 펫 먹이 변환 수량은 등급에 따라 상이 (PetExchange 테이블 참조)
+  </div>
+  <div class="page-number">5</div>
+</div>
+
+<!-- PAGE 6: SECTION DIVIDER - 펫 목록 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="section-divider"><h1>펫 목록</h1></div>
+  <div class="page-number">6</div>
+</div>
+
+<!-- PAGE 7: NUMBERED SPEC - 펫 목록 화면 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title">펫 목록 화면</div>
+  <div class="page-subtitle">내 정보 > 펫 탭에서 보유한 펫을 관리하는 메인 화면입니다.</div>
+
+  <div class="content-row">
+    <div class="content-left">
+      <svg viewBox="0 0 300 580" width="300" style="border:1px solid #ddd; border-radius: 8px; background: #FAFAFA;">
+        <!-- Status Bar -->
+        <rect x="0" y="0" width="300" height="28" fill="#333" rx="8"/>
+        <text x="20" y="18" font-size="10" fill="#fff" font-family="Pretendard, sans-serif">유저닉네임</text>
+        <rect x="214" y="8" width="40" height="12" rx="3" fill="#FFD700"/>
+        <rect x="260" y="8" width="30" height="12" rx="3" fill="#555"/>
+
+        <!-- 1 Equip Slots -->
+        <rect x="12" y="40" width="276" height="70" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="40" r="10" fill="#C0392B"/>
+        <text x="8" y="44" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">1</text>
+        <!-- Slot 1: equipped -->
+        <rect x="30" y="48" width="100" height="54" rx="8" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <circle cx="58" cy="68" r="14" fill="#F0E0A0"/>
+        <rect x="42" y="44" width="20" height="14" rx="3" fill="#8E44AD"/>
+        <text x="52" y="54" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">S</text>
+        <text x="58" y="72" font-size="7" fill="#997700" text-anchor="middle" font-family="Pretendard, sans-serif">&#x1F43E;</text>
+        <text x="58" y="92" font-size="7" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">번개 독수리</text>
+        <rect x="80" y="56" width="42" height="10" rx="2" fill="#4A90D9"/>
+        <text x="101" y="64" font-size="7" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">+2</text>
+        <!-- Slot 2: empty -->
+        <rect x="168" y="48" width="100" height="54" rx="8" fill="#F5F5F5" stroke="#DDD" stroke-width="1.5" stroke-dasharray="4,2"/>
+        <text x="218" y="78" font-size="20" fill="#CCC" text-anchor="middle" font-family="Pretendard, sans-serif">+</text>
+        <text x="218" y="94" font-size="7" fill="#AAA" text-anchor="middle" font-family="Pretendard, sans-serif">빈 슬롯</text>
+
+        <!-- 2 Function Buttons -->
+        <rect x="12" y="120" width="276" height="36" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="120" r="10" fill="#C0392B"/>
+        <text x="8" y="124" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">2</text>
+        <rect x="22" y="126" width="80" height="24" rx="6" fill="#333"/>
+        <text x="62" y="142" font-size="10" fill="#fff" text-anchor="middle" font-weight="600" font-family="Pretendard, sans-serif">합성</text>
+        <circle cx="94" cy="128" r="6" fill="#C0392B"/>
+        <text x="94" y="131" font-size="7" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">!</text>
+        <rect x="110" y="126" width="80" height="24" rx="6" fill="#333"/>
+        <text x="150" y="142" font-size="10" fill="#fff" text-anchor="middle" font-weight="600" font-family="Pretendard, sans-serif">제작</text>
+        <rect x="198" y="126" width="80" height="24" rx="6" fill="#333"/>
+        <text x="238" y="142" font-size="10" fill="#fff" text-anchor="middle" font-weight="600" font-family="Pretendard, sans-serif">교환소</text>
+
+        <!-- 3 Pet Grid -->
+        <rect x="12" y="168" width="276" height="296" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="168" r="10" fill="#C0392B"/>
+        <text x="8" y="172" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">3</text>
+
+        <!-- Row 1 -->
+        <rect x="22" y="178" width="60" height="68" rx="6" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <rect x="24" y="180" width="18" height="12" rx="2" fill="#8E44AD"/>
+        <text x="33" y="189" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">S</text>
+        <rect x="56" y="180" width="22" height="12" rx="2" fill="#4A90D9"/>
+        <text x="67" y="189" font-size="7" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">+2</text>
+        <circle cx="52" cy="210" r="14" fill="#F0E0A0"/>
+        <text x="52" y="238" font-size="7" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">번개 독수리</text>
+
+        <rect x="90" y="178" width="60" height="68" rx="6" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <rect x="92" y="180" width="18" height="12" rx="2" fill="#8E44AD"/>
+        <text x="101" y="189" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">S</text>
+        <rect x="124" y="180" width="22" height="12" rx="2" fill="#4A90D9"/>
+        <text x="135" y="189" font-size="7" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">+1</text>
+        <circle cx="120" cy="210" r="14" fill="#F0E0A0"/>
+        <text x="120" y="238" font-size="7" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">화염 사자</text>
+
+        <rect x="158" y="178" width="60" height="68" rx="6" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <rect x="160" y="180" width="18" height="12" rx="2" fill="#27AE60"/>
+        <text x="169" y="189" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">A</text>
+        <rect x="192" y="180" width="22" height="12" rx="2" fill="#4A90D9"/>
+        <text x="203" y="189" font-size="7" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">+1</text>
+        <circle cx="188" cy="210" r="14" fill="#F0E0A0"/>
+        <text x="188" y="238" font-size="7" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">바람 여우</text>
+
+        <rect x="226" y="178" width="60" height="68" rx="6" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <rect x="228" y="180" width="18" height="12" rx="2" fill="#27AE60"/>
+        <text x="237" y="189" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">A</text>
+        <circle cx="256" cy="210" r="14" fill="#F0E0A0"/>
+        <text x="256" y="238" font-size="7" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">물방울 토끼</text>
+
+        <!-- Row 2 -->
+        <rect x="22" y="256" width="60" height="68" rx="6" fill="#F5F5F5" stroke="#CCC" stroke-width="1.5"/>
+        <rect x="24" y="258" width="18" height="12" rx="2" fill="#4A90D9"/>
+        <text x="33" y="267" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B</text>
+        <circle cx="52" cy="288" r="14" fill="#E0E0E0"/>
+        <text x="52" y="316" font-size="7" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">숲 다람쥐</text>
+
+        <rect x="90" y="256" width="60" height="68" rx="6" fill="#F5F5F5" stroke="#CCC" stroke-width="1.5"/>
+        <rect x="92" y="258" width="18" height="12" rx="2" fill="#4A90D9"/>
+        <text x="101" y="267" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B</text>
+        <rect x="124" y="258" width="22" height="12" rx="2" fill="#4A90D9"/>
+        <text x="135" y="267" font-size="7" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">+1</text>
+        <circle cx="120" cy="288" r="14" fill="#E0E0E0"/>
+        <text x="120" y="316" font-size="7" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">돌 거북이</text>
+
+        <rect x="158" y="256" width="60" height="68" rx="6" fill="#F5F5F5" stroke="#CCC" stroke-width="1.5"/>
+        <rect x="160" y="258" width="18" height="12" rx="2" fill="#999"/>
+        <text x="169" y="267" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">C</text>
+        <circle cx="188" cy="288" r="14" fill="#E0E0E0"/>
+        <text x="188" y="316" font-size="7" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">풀벌레</text>
+
+        <rect x="226" y="256" width="60" height="68" rx="6" fill="#F5F5F5" stroke="#CCC" stroke-width="1.5"/>
+        <rect x="228" y="258" width="18" height="12" rx="2" fill="#999"/>
+        <text x="237" y="267" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">C</text>
+        <circle cx="256" cy="288" r="14" fill="#E0E0E0"/>
+        <text x="256" y="316" font-size="7" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">작은 새</text>
+
+        <!-- Row 3 -->
+        <rect x="22" y="334" width="60" height="68" rx="6" fill="#F5F5F5" stroke="#CCC" stroke-width="1.5"/>
+        <rect x="24" y="336" width="18" height="12" rx="2" fill="#999"/>
+        <text x="33" y="345" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">C</text>
+        <circle cx="52" cy="366" r="14" fill="#E0E0E0"/>
+        <text x="52" y="394" font-size="7" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">모래 두더지</text>
+
+        <rect x="90" y="334" width="60" height="68" rx="6" fill="#F5F5F5" stroke="#CCC" stroke-width="1.5"/>
+        <rect x="92" y="336" width="18" height="12" rx="2" fill="#999"/>
+        <text x="101" y="345" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">C</text>
+        <circle cx="120" cy="366" r="14" fill="#E0E0E0"/>
+        <text x="120" y="394" font-size="7" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">이끼 달팽이</text>
+
+        <!-- Sub Tab Bar -->
+        <rect x="0" y="480" width="300" height="50" fill="#F5F5F5" stroke="#DDD" stroke-width="1"/>
+        <text x="38" y="508" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">장비</text>
+        <rect x="68" y="494" width="40" height="24" rx="4" fill="#C0392B"/>
+        <text x="88" y="510" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">펫</text>
+        <text x="150" y="508" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">추억장식</text>
+        <text x="230" y="508" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">코스튬</text>
+
+        <!-- Bottom Nav -->
+        <rect x="0" y="530" width="300" height="50" fill="#2C2C2C"/>
+        <text x="30" y="558" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">상점</text>
+        <text x="90" y="558" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">성장</text>
+        <text x="150" y="558" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">내 정보</text>
+        <text x="210" y="558" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">모험</text>
+        <text x="270" y="558" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">연전</text>
+      </svg>
+    </div>
+
+    <div class="content-right">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th style="width:50px;">번호</th>
+            <th style="width:120px;">이름</th>
+            <th style="width:80px;">상태</th>
+            <th>기능 설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>펫 장착 슬롯 영역</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>2칸 고정<br>장착 상태: 펫 아이콘, 이름, 등급 배지, 강화 단계 표시<br>빈 슬롯: '+' 아이콘, '빈 슬롯' 텍스트<br>슬롯 터치 시: 장착된 펫이 있으면 해당 펫 상세 정보 팝업, 빈 슬롯이면 펫 목록에서 선택 유도</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>기능 버튼 영역</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>합성 / 제작 / 교환소 버튼 3개 가로 배치<br>각 버튼 터치 시 해당 화면으로 전환<br><span class="highlight">합성 가능한 펫이 있을 경우 합성 버튼에 알림 뱃지 표시</span><br>제작 가능한 SS 펫이 있을 경우 제작 버튼에 알림 뱃지 표시</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>보유 펫 목록</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>상하 스크롤 가능한 영역<br>1열 당 4개 펫 출력<br>각 펫 아이콘: 등급 배지(C/B/A/S/SS) + 강화 단계 표시(+1, +2 등) + 펫 이름<br>펫 아이콘 터치 시: 펫 상세 정보 팝업 출력<br>미보유 펫은 목록에 표시하지 않음</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="page-number">7</div>
+</div>
+
+<!-- PAGE 8: DESCRIPTION - 펫 목록 화면 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title">펫 목록 화면</div>
+  <div class="page-subtitle">내 정보 > 펫 탭에서 보유한 펫을 관리하는 메인 화면입니다.</div>
+
+  <div class="content-row">
+    <div class="content-left">
+      <svg viewBox="0 0 300 500" width="300" style="border:1px solid #ddd; border-radius: 8px; background: #FAFAFA;">
+        <rect x="0" y="0" width="300" height="28" fill="#333" rx="8"/>
+        <text x="20" y="18" font-size="10" fill="#fff" font-family="Pretendard, sans-serif">유저닉네임</text>
+        <rect x="214" y="8" width="40" height="12" rx="3" fill="#FFD700"/>
+
+        <!-- Equip slots (clean) -->
+        <rect x="30" y="40" width="100" height="50" rx="8" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <circle cx="55" cy="58" r="12" fill="#F0E0A0"/>
+        <text x="55" y="80" font-size="7" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">번개 독수리</text>
+        <rect x="168" y="40" width="100" height="50" rx="8" fill="#F5F5F5" stroke="#DDD" stroke-dasharray="4,2"/>
+        <text x="218" y="68" font-size="16" fill="#CCC" text-anchor="middle">+</text>
+
+        <!-- Buttons -->
+        <rect x="22" y="100" width="80" height="22" rx="6" fill="#333"/>
+        <text x="62" y="114" font-size="9" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">합성</text>
+        <rect x="110" y="100" width="80" height="22" rx="6" fill="#333"/>
+        <text x="150" y="114" font-size="9" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">제작</text>
+        <rect x="198" y="100" width="80" height="22" rx="6" fill="#333"/>
+        <text x="238" y="114" font-size="9" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">교환소</text>
+
+        <!-- Pet grid (clean) -->
+        <rect x="22" y="134" width="60" height="60" rx="6" fill="#FFF5E0" stroke="#E8C840"/>
+        <rect x="90" y="134" width="60" height="60" rx="6" fill="#FFF5E0" stroke="#E8C840"/>
+        <rect x="158" y="134" width="60" height="60" rx="6" fill="#FFF5E0" stroke="#E8C840"/>
+        <rect x="226" y="134" width="60" height="60" rx="6" fill="#FFF5E0" stroke="#E8C840"/>
+        <rect x="22" y="202" width="60" height="60" rx="6" fill="#F5F5F5" stroke="#CCC"/>
+        <rect x="90" y="202" width="60" height="60" rx="6" fill="#F5F5F5" stroke="#CCC"/>
+        <rect x="158" y="202" width="60" height="60" rx="6" fill="#F5F5F5" stroke="#CCC"/>
+        <rect x="226" y="202" width="60" height="60" rx="6" fill="#F5F5F5" stroke="#CCC"/>
+        <rect x="22" y="270" width="60" height="60" rx="6" fill="#F5F5F5" stroke="#CCC"/>
+        <rect x="90" y="270" width="60" height="60" rx="6" fill="#F5F5F5" stroke="#CCC"/>
+
+        <!-- Sub Tab -->
+        <rect x="0" y="400" width="300" height="50" fill="#F5F5F5" stroke="#DDD"/>
+        <rect x="68" y="414" width="40" height="24" rx="4" fill="#C0392B"/>
+        <text x="88" y="430" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">펫</text>
+        <text x="38" y="430" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">장비</text>
+        <text x="150" y="430" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">추억장식</text>
+        <text x="230" y="430" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">코스튬</text>
+
+        <rect x="0" y="450" width="300" height="50" fill="#2C2C2C"/>
+        <text x="150" y="478" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">내 정보</text>
+      </svg>
+    </div>
+
+    <div class="content-right">
+      <div class="desc-section">
+        <div class="desc-title">접근</div>
+        <ul class="desc-list">
+          <li>로비 → 내 정보 → [펫] 탭 터치</li>
+          <li>상단에 장착 슬롯 2칸, 중단에 합성/제작/교환소 버튼, 하단에 보유 펫 목록 출력</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">펫 목록 정렬 규칙</div>
+        <ul class="desc-list">
+          <li>장착 중인 펫 → 미장착 펫 순서</li>
+          <li>등급 내림차순: SS → S → A → B → C</li>
+          <li>동일 등급 내에서 강화 단계 내림차순</li>
+          <li>동일 강화 단계 내에서 Id 오름차순</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">장착 규칙</div>
+        <ul class="desc-list">
+          <li><span style="font-weight:700">최대 2마리</span>까지 동시 장착 가능</li>
+          <li>동일한 펫을 두 슬롯에 중복 장착 불가</li>
+          <li>펫 상세 정보 팝업에서 '장착' 버튼 터치 시 빈 슬롯에 자동 배치</li>
+          <li>빈 슬롯이 없을 경우 교체할 슬롯 선택 팝업 출력</li>
+          <li>장착 해제는 펫 상세 정보 팝업에서 '해제' 버튼 터치</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">빈 상태 (Empty State)</div>
+        <ul class="desc-list">
+          <li>보유한 펫이 0마리인 경우: 목록 영역에 '보유한 펫이 없습니다. 상점에서 뽑기를 해보세요!' 텍스트 + 상점 이동 버튼 출력</li>
+          <li>장착 슬롯이 모두 비어 있는 경우: 각 슬롯에 '+' 아이콘과 '펫을 장착해주세요' 텍스트 표시</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="page-number">8</div>
+</div>
+
+<!-- PAGE 9: POPUP COMPARISON - 펫 상세 정보 팝업 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title">펫 상세 정보 팝업</div>
+  <div class="page-subtitle">펫의 강화 상태에 따라 3가지 정보 표시 방식으로 분기합니다.</div>
+
+  <div class="popup-row">
+    <!-- 기본 보유 -->
+    <div class="popup-item">
+      <svg viewBox="0 0 220 360" width="220" style="filter: drop-shadow(0 2px 8px rgba(0,0,0,0.1));">
+        <rect x="10" y="10" width="200" height="340" rx="12" fill="#FFF8E8" stroke="#D4A852" stroke-width="2"/>
+        <rect x="184" y="4" width="28" height="28" rx="4" fill="#C0392B"/>
+        <text x="198" y="24" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">&#x2715;</text>
+        <rect x="24" y="28" width="28" height="20" rx="4" fill="#4A90D9"/>
+        <text x="38" y="42" font-size="10" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B</text>
+        <text x="60" y="42" font-size="14" fill="#333" font-weight="700" font-family="Pretendard, sans-serif">불꽃 고양이</text>
+        <!-- Pet illustration -->
+        <rect x="50" y="58" width="120" height="80" rx="8" fill="#F0E8D8"/>
+        <circle cx="110" cy="92" r="24" fill="#E0D8C8"/>
+        <circle cx="100" cy="86" r="3" fill="#333"/>
+        <circle cx="120" cy="86" r="3" fill="#333"/>
+        <!-- Description -->
+        <rect x="30" y="148" width="160" height="6" rx="3" fill="#E8E0D0"/>
+        <rect x="30" y="160" width="120" height="6" rx="3" fill="#E8E0D0"/>
+        <!-- Active skill -->
+        <line x1="24" y1="178" x2="196" y2="178" stroke="#DDD" stroke-width="1"/>
+        <text x="30" y="196" font-size="9" fill="#999" font-family="Pretendard, sans-serif">액티브 스킬</text>
+        <text x="30" y="212" font-size="11" fill="#333" font-family="Pretendard, sans-serif">화염 발사</text>
+        <text x="170" y="212" font-size="10" fill="#666" text-anchor="end" font-family="Pretendard, sans-serif">CT 10초</text>
+        <line x1="24" y1="224" x2="196" y2="224" stroke="#EEE" stroke-width="1"/>
+        <text x="30" y="242" font-size="9" fill="#999" font-family="Pretendard, sans-serif">패시브 스킬</text>
+        <text x="30" y="258" font-size="11" fill="#333" font-family="Pretendard, sans-serif">체력 회복</text>
+        <text x="170" y="258" font-size="10" fill="#666" text-anchor="end" font-family="Pretendard, sans-serif">초당 HP 1%</text>
+        <!-- Equip button -->
+        <rect x="30" y="320" width="160" height="24" rx="6" fill="#4A90D9"/>
+        <text x="110" y="336" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">장착</text>
+      </svg>
+      <div class="popup-label">기본 보유 상태</div>
+      <div class="popup-desc">강화 전 펫의 기본 정보</div>
+    </div>
+
+    <!-- 강화 완료 +1 -->
+    <div class="popup-item">
+      <svg viewBox="0 0 220 360" width="220" style="filter: drop-shadow(0 2px 8px rgba(0,0,0,0.1));">
+        <rect x="10" y="10" width="200" height="340" rx="12" fill="#FFF8E8" stroke="#D4A852" stroke-width="2"/>
+        <rect x="184" y="4" width="28" height="28" rx="4" fill="#C0392B"/>
+        <text x="198" y="24" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">&#x2715;</text>
+        <rect x="24" y="28" width="28" height="20" rx="4" fill="#4A90D9"/>
+        <text x="38" y="42" font-size="10" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B</text>
+        <text x="60" y="42" font-size="14" fill="#333" font-weight="700" font-family="Pretendard, sans-serif">불꽃 고양이</text>
+        <!-- +1 Badge -->
+        <rect x="150" y="28" width="28" height="20" rx="4" fill="#4A90D9"/>
+        <text x="164" y="42" font-size="10" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">+1</text>
+        <rect x="50" y="58" width="120" height="80" rx="8" fill="#F0E8D8"/>
+        <circle cx="110" cy="92" r="24" fill="#E0D8C8"/>
+        <circle cx="100" cy="86" r="3" fill="#333"/>
+        <circle cx="120" cy="86" r="3" fill="#333"/>
+        <rect x="30" y="148" width="160" height="6" rx="3" fill="#E8E0D0"/>
+        <rect x="30" y="160" width="120" height="6" rx="3" fill="#E8E0D0"/>
+        <line x1="24" y1="178" x2="196" y2="178" stroke="#DDD" stroke-width="1"/>
+        <text x="30" y="196" font-size="9" fill="#999" font-family="Pretendard, sans-serif">액티브 스킬</text>
+        <text x="30" y="212" font-size="11" fill="#333" font-family="Pretendard, sans-serif">화염 발사</text>
+        <text x="130" y="212" font-size="10" fill="#666" font-family="Pretendard, sans-serif">CT</text>
+        <text x="145" y="212" font-size="10" fill="#999" text-decoration="line-through" font-family="Pretendard, sans-serif">10초</text>
+        <text x="170" y="212" font-size="10" fill="#C0392B" font-weight="700" font-family="Pretendard, sans-serif">8초</text>
+        <line x1="24" y1="224" x2="196" y2="224" stroke="#EEE" stroke-width="1"/>
+        <text x="30" y="242" font-size="9" fill="#999" font-family="Pretendard, sans-serif">패시브 스킬</text>
+        <text x="30" y="258" font-size="11" fill="#333" font-family="Pretendard, sans-serif">체력 회복</text>
+        <text x="120" y="258" font-size="10" fill="#999" text-decoration="line-through" font-family="Pretendard, sans-serif">1%</text>
+        <text x="150" y="258" font-size="10" fill="#C0392B" font-weight="700" font-family="Pretendard, sans-serif">1.5%</text>
+        <rect x="30" y="320" width="160" height="24" rx="6" fill="#4A90D9"/>
+        <text x="110" y="336" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">장착</text>
+      </svg>
+      <div class="popup-label">강화 완료 상태 (+1)</div>
+      <div class="popup-desc">쿨타임 감소, 패시브 강화<br>변경 수치 빨간색 강조</div>
+    </div>
+
+    <!-- 만강 MAX -->
+    <div class="popup-item">
+      <svg viewBox="0 0 220 360" width="220" style="filter: drop-shadow(0 2px 8px rgba(0,0,0,0.1));">
+        <rect x="10" y="10" width="200" height="340" rx="12" fill="#FFF8E8" stroke="#D4A852" stroke-width="2"/>
+        <rect x="184" y="4" width="28" height="28" rx="4" fill="#C0392B"/>
+        <text x="198" y="24" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">&#x2715;</text>
+        <rect x="24" y="28" width="28" height="20" rx="4" fill="#8E44AD"/>
+        <text x="38" y="42" font-size="10" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">S</text>
+        <text x="60" y="42" font-size="14" fill="#333" font-weight="700" font-family="Pretendard, sans-serif">번개 독수리</text>
+        <!-- MAX Badge -->
+        <rect x="150" y="28" width="36" height="20" rx="4" fill="#FFD700"/>
+        <text x="168" y="42" font-size="9" fill="#333" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">MAX</text>
+        <rect x="50" y="58" width="120" height="80" rx="8" fill="#F0E8D8"/>
+        <circle cx="110" cy="92" r="24" fill="#E0D8C8"/>
+        <rect x="30" y="148" width="160" height="6" rx="3" fill="#E8E0D0"/>
+        <rect x="30" y="160" width="120" height="6" rx="3" fill="#E8E0D0"/>
+        <line x1="24" y1="178" x2="196" y2="178" stroke="#DDD" stroke-width="1"/>
+        <text x="30" y="196" font-size="9" fill="#999" font-family="Pretendard, sans-serif">액티브 스킬</text>
+        <text x="30" y="212" font-size="11" fill="#333" font-family="Pretendard, sans-serif">뇌전 강타</text>
+        <text x="170" y="212" font-size="10" fill="#FFD700" font-weight="700" text-anchor="end" font-family="Pretendard, sans-serif">CT 4.8초</text>
+        <line x1="24" y1="224" x2="196" y2="224" stroke="#EEE" stroke-width="1"/>
+        <text x="30" y="242" font-size="9" fill="#999" font-family="Pretendard, sans-serif">패시브 스킬</text>
+        <text x="30" y="258" font-size="11" fill="#333" font-family="Pretendard, sans-serif">공격력 증가</text>
+        <text x="170" y="258" font-size="10" fill="#FFD700" font-weight="700" text-anchor="end" font-family="Pretendard, sans-serif">+15%</text>
+        <line x1="24" y1="274" x2="196" y2="274" stroke="#DDD" stroke-width="1"/>
+        <text x="110" y="296" font-size="10" fill="#C0392B" text-anchor="middle" font-weight="600" font-family="Pretendard, sans-serif">최대 강화에 도달했습니다</text>
+        <rect x="30" y="320" width="160" height="24" rx="6" fill="#4A90D9"/>
+        <text x="110" y="336" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">장착</text>
+      </svg>
+      <div class="popup-label">만강(MAX) 상태</div>
+      <div class="popup-desc">모든 스탯 최대치<br>금색 수치 강조</div>
+    </div>
+  </div>
+
+  <div class="note-box">
+    &#x2022; 펫 상세 정보 팝업 하단에 '장착' / '해제' 버튼 배치<br>
+    &#x2022; 만강 상태 펫은 합성 재료로 사용 가능 안내 텍스트 추가 가능
+  </div>
+  <div class="page-number">9</div>
+</div>
+
+<!-- PAGE 10: SECTION DIVIDER - 펫 강화 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="section-divider"><h1>펫 강화</h1></div>
+  <div class="page-number">10</div>
+</div>
+
+<!-- PAGE 11: DESCRIPTION - 펫 강화 규칙 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title">펫 강화 규칙</div>
+  <div class="page-subtitle">뽑기에서 중복 펫 획득 시 자동으로 강화가 진행됩니다.</div>
+
+  <div class="content-row">
+    <div class="content-left">
+      <svg viewBox="0 0 300 500" width="300" style="border:1px solid #ddd; border-radius: 8px; background: #FAFAFA;">
+        <!-- Enhance flow visualization -->
+        <rect x="0" y="0" width="300" height="40" fill="#333" rx="8"/>
+        <text x="150" y="25" font-size="14" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">펫 강화 프로세스</text>
+
+        <!-- Before -->
+        <text x="75" y="70" font-size="10" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">강화 전</text>
+        <rect x="30" y="80" width="90" height="90" rx="12" fill="#F5F5F5" stroke="#CCC" stroke-width="2"/>
+        <circle cx="75" cy="115" r="24" fill="#E0E0E0"/>
+        <rect x="34" y="84" width="24" height="16" rx="3" fill="#4A90D9"/>
+        <text x="46" y="96" font-size="8" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B</text>
+        <text x="75" y="158" font-size="8" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">불꽃 고양이</text>
+
+        <!-- Arrow -->
+        <text x="150" y="130" font-size="28" fill="#C0392B" text-anchor="middle" font-weight="700">&#x2192;</text>
+
+        <!-- After -->
+        <text x="225" y="70" font-size="10" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">강화 후</text>
+        <rect x="180" y="80" width="90" height="90" rx="12" fill="#FFF5E0" stroke="#E8C840" stroke-width="2"/>
+        <circle cx="225" cy="115" r="24" fill="#F0E0A0"/>
+        <rect x="184" y="84" width="24" height="16" rx="3" fill="#4A90D9"/>
+        <text x="196" y="96" font-size="8" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B</text>
+        <rect x="212" y="84" width="24" height="16" rx="3" fill="#4A90D9"/>
+        <text x="224" y="96" font-size="8" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">+1</text>
+        <text x="225" y="158" font-size="8" fill="#333" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">불꽃 고양이 +1</text>
+
+        <!-- Stats comparison table -->
+        <line x1="20" y1="184" x2="280" y2="184" stroke="#DDD" stroke-width="1"/>
+        <text x="150" y="202" font-size="11" fill="#333" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">강화 효과 비교</text>
+
+        <rect x="30" y="214" width="240" height="30" rx="4" fill="#2C2C2C"/>
+        <text x="80" y="233" font-size="9" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">항목</text>
+        <text x="170" y="233" font-size="9" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">기본</text>
+        <text x="240" y="233" font-size="9" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">+1 강화</text>
+
+        <rect x="30" y="244" width="240" height="26" rx="0" fill="#F8F8F8"/>
+        <text x="80" y="261" font-size="9" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">액티브 쿨타임</text>
+        <text x="170" y="261" font-size="9" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">10초</text>
+        <text x="240" y="261" font-size="9" fill="#C0392B" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">8초</text>
+
+        <rect x="30" y="270" width="240" height="26" rx="0" fill="#fff"/>
+        <text x="80" y="287" font-size="9" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">패시브 효과</text>
+        <text x="170" y="287" font-size="9" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">x1.0</text>
+        <text x="240" y="287" font-size="9" fill="#C0392B" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">x1.5</text>
+
+        <!-- Grade enhance chart -->
+        <line x1="20" y1="310" x2="280" y2="310" stroke="#DDD" stroke-width="1"/>
+        <text x="150" y="330" font-size="11" fill="#333" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">등급별 강화 횟수</text>
+
+        <rect x="30" y="340" width="50" height="30" rx="4" fill="#999"/>
+        <text x="55" y="359" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">C: 0회</text>
+
+        <rect x="88" y="340" width="50" height="30" rx="4" fill="#4A90D9"/>
+        <text x="113" y="359" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B: 1회</text>
+
+        <rect x="146" y="340" width="50" height="30" rx="4" fill="#27AE60"/>
+        <text x="171" y="359" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">A: 1회</text>
+
+        <rect x="204" y="340" width="50" height="30" rx="4" fill="#8E44AD"/>
+        <text x="229" y="359" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">S: 2회</text>
+
+        <rect x="88" y="380" width="120" height="30" rx="4" fill="#FFD700" stroke="#D4A852"/>
+        <text x="148" y="399" font-size="9" fill="#333" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">SS: 0회 (완성형)</text>
+      </svg>
+    </div>
+
+    <div class="content-right">
+      <div class="desc-section">
+        <div class="desc-title">강화 조건</div>
+        <ul class="desc-list">
+          <li>뽑기에서 이미 보유한 동일 펫이 중복 획득될 경우 자동 강화</li>
+          <li>별도의 강화 UI나 재화 소모 없음 — 뽑기 결과 화면 이후 자동 처리</li>
+          <li>강화 불가 등급(C, SS)의 펫이 중복 획득된 경우 <span style="font-weight:700;color:var(--accent)">펫 먹이로 자동 변환</span></li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">등급별 강화 가능 횟수</div>
+        <ul class="desc-list">
+          <li>C 등급: 강화 불가 (0회)</li>
+          <li>B 등급: 강화 1회 (기본 → +1)</li>
+          <li>A 등급: 강화 1회 (기본 → +1)</li>
+          <li>S 등급: 강화 2회 (기본 → +1 → +2)</li>
+          <li>SS 등급: 강화 불가 (0회, 제작 시 완성형)</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">강화 효과</div>
+        <ul class="desc-list">
+          <li>액티브 스킬: 쿨타임 감소 (강화 1회당 약 20% 감소)</li>
+          <li>패시브 스킬: 능력치 강화 (강화 1회당 약 50% 증가)</li>
+          <li>구체적인 수치는 <span class="underline">PetEnhance</span> 밸런스 테이블 참조</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">기획 의도</div>
+        <ul class="desc-list">
+          <li>등급 상승만으로는 성장 경험이 충분치 못하다고 판단</li>
+          <li>강화 단계 추가로 성장 경험 구간이 약 2배 증가</li>
+          <li>중복 뽑기에 대한 긍정적 보상 경험 제공</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="page-number">11</div>
+</div>
+
+<!-- PAGE 12: SECTION DIVIDER - 펫 합성 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="section-divider"><h1>펫 합성</h1></div>
+  <div class="page-number">12</div>
+</div>
+
+<!-- PAGE 13: NUMBERED SPEC - 펫 합성 화면 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title">펫 합성 화면</div>
+  <div class="page-subtitle">만렙 펫을 소모하여 상위 등급 펫을 획득하는 합성 시스템입니다.</div>
+
+  <div class="content-row">
+    <div class="content-left">
+      <svg viewBox="0 0 300 580" width="300" style="border:1px solid #ddd; border-radius: 8px; background: #FAFAFA;">
+        <rect x="0" y="0" width="300" height="28" fill="#333" rx="8"/>
+        <text x="20" y="18" font-size="10" fill="#fff" font-family="Pretendard, sans-serif">유저닉네임</text>
+        <rect x="214" y="8" width="40" height="12" rx="3" fill="#FFD700"/>
+        <rect x="260" y="8" width="30" height="12" rx="3" fill="#555"/>
+
+        <!-- Header -->
+        <rect x="0" y="28" width="300" height="36" fill="#fff" stroke="#DDD" stroke-width="1"/>
+        <text x="16" y="50" font-size="14" fill="#333" font-family="Pretendard, sans-serif" font-weight="700">&lt; 펫 합성</text>
+
+        <!-- 1 Grade Tabs -->
+        <rect x="12" y="72" width="276" height="30" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="72" r="10" fill="#C0392B"/>
+        <text x="8" y="76" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">1</text>
+        <rect x="22" y="76" width="80" height="22" rx="4" fill="#F0F0F0" stroke="#CCC"/>
+        <text x="62" y="91" font-size="9" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">C &#x2192; B</text>
+        <rect x="110" y="76" width="80" height="22" rx="4" fill="#C0392B"/>
+        <text x="150" y="91" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B &#x2192; A</text>
+        <rect x="198" y="76" width="80" height="22" rx="4" fill="#F0F0F0" stroke="#CCC"/>
+        <text x="238" y="91" font-size="9" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">A &#x2192; S</text>
+
+        <!-- 2 Material Slots (B→A: 3 slots) -->
+        <rect x="12" y="112" width="180" height="80" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="112" r="10" fill="#C0392B"/>
+        <text x="8" y="116" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">2</text>
+        <!-- Slot 1: filled -->
+        <rect x="20" y="120" width="50" height="60" rx="6" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <circle cx="45" cy="142" r="14" fill="#F0E0A0"/>
+        <rect x="22" y="122" width="16" height="10" rx="2" fill="#4A90D9"/>
+        <text x="30" y="130" font-size="6" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B</text>
+        <text x="45" y="170" font-size="6" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">숲 다람쥐</text>
+        <!-- Slot 2: filled -->
+        <rect x="76" y="120" width="50" height="60" rx="6" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <circle cx="101" cy="142" r="14" fill="#F0E0A0"/>
+        <rect x="78" y="122" width="16" height="10" rx="2" fill="#4A90D9"/>
+        <text x="86" y="130" font-size="6" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B</text>
+        <text x="101" y="170" font-size="6" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">돌 거북이</text>
+        <!-- Slot 3: empty -->
+        <rect x="132" y="120" width="50" height="60" rx="6" fill="#F5F5F5" stroke="#DDD" stroke-dasharray="4,2"/>
+        <text x="157" y="154" font-size="16" fill="#CCC" text-anchor="middle">+</text>
+
+        <!-- Arrow -->
+        <text x="210" y="152" font-size="24" fill="#C0392B" text-anchor="middle" font-weight="700">&#x2192;</text>
+
+        <!-- 3 Result Slot -->
+        <rect x="230" y="112" width="56" height="80" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="296" cy="112" r="10" fill="#C0392B"/>
+        <text x="296" y="116" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">3</text>
+        <rect x="236" y="120" width="44" height="60" rx="6" fill="#F0F0F0" stroke="#DDD" stroke-width="1.5"/>
+        <text x="258" y="154" font-size="20" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">?</text>
+        <rect x="238" y="122" width="16" height="10" rx="2" fill="#27AE60"/>
+        <text x="246" y="130" font-size="6" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">A</text>
+
+        <!-- 4 Synthesis Button -->
+        <rect x="12" y="202" width="134" height="32" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="202" r="10" fill="#C0392B"/>
+        <text x="8" y="206" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">4</text>
+        <rect x="18" y="206" width="122" height="24" rx="6" fill="#AAAAAA"/>
+        <text x="79" y="222" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">합성</text>
+
+        <!-- 5 Auto-Synthesis -->
+        <rect x="154" y="202" width="134" height="32" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="296" cy="202" r="10" fill="#C0392B"/>
+        <text x="296" y="206" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">5</text>
+        <rect x="160" y="206" width="122" height="24" rx="6" fill="#333"/>
+        <text x="221" y="222" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">자동합성</text>
+
+        <!-- 6 Available pets grid -->
+        <rect x="12" y="244" width="276" height="220" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="244" r="10" fill="#C0392B"/>
+        <text x="8" y="248" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">6</text>
+
+        <!-- Row 1: max level B pets -->
+        <rect x="22" y="254" width="60" height="60" rx="6" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <rect x="24" y="256" width="16" height="10" rx="2" fill="#4A90D9"/>
+        <text x="32" y="264" font-size="6" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B</text>
+        <rect x="56" y="256" width="22" height="10" rx="2" fill="#FFD700"/>
+        <text x="67" y="264" font-size="6" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">MAX</text>
+        <circle cx="52" cy="282" r="12" fill="#F0E0A0"/>
+        <text x="52" y="306" font-size="6" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">숲 다람쥐</text>
+
+        <rect x="90" y="254" width="60" height="60" rx="6" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <rect x="92" y="256" width="16" height="10" rx="2" fill="#4A90D9"/>
+        <text x="100" y="264" font-size="6" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B</text>
+        <rect x="124" y="256" width="22" height="10" rx="2" fill="#FFD700"/>
+        <text x="135" y="264" font-size="6" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">MAX</text>
+        <circle cx="120" cy="282" r="12" fill="#F0E0A0"/>
+        <text x="120" y="306" font-size="6" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">돌 거북이</text>
+
+        <rect x="158" y="254" width="60" height="60" rx="6" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <rect x="160" y="256" width="16" height="10" rx="2" fill="#4A90D9"/>
+        <text x="168" y="264" font-size="6" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B</text>
+        <rect x="192" y="256" width="22" height="10" rx="2" fill="#FFD700"/>
+        <text x="203" y="264" font-size="6" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">MAX</text>
+        <circle cx="188" cy="282" r="12" fill="#F0E0A0"/>
+        <text x="188" y="306" font-size="6" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">바위 곰</text>
+
+        <!-- Non-max B pets (dimmed) -->
+        <rect x="226" y="254" width="60" height="60" rx="6" fill="#F0F0F0" stroke="#DDD" opacity="0.6"/>
+        <rect x="228" y="256" width="16" height="10" rx="2" fill="#4A90D9" opacity="0.5"/>
+        <text x="236" y="264" font-size="6" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">B</text>
+        <circle cx="256" cy="282" r="12" fill="#E8E8E8"/>
+        <text x="256" y="306" font-size="6" fill="#AAA" text-anchor="middle" font-family="Pretendard, sans-serif">얼음 펭귄</text>
+
+        <rect x="22" y="322" width="60" height="60" rx="6" fill="#F0F0F0" stroke="#DDD" opacity="0.6"/>
+        <circle cx="52" cy="350" r="12" fill="#E8E8E8"/>
+        <text x="52" y="374" font-size="6" fill="#AAA" text-anchor="middle" font-family="Pretendard, sans-serif">모래 두더지</text>
+
+        <rect x="90" y="322" width="60" height="60" rx="6" fill="#F0F0F0" stroke="#DDD" opacity="0.6"/>
+        <circle cx="120" cy="350" r="12" fill="#E8E8E8"/>
+        <text x="120" y="374" font-size="6" fill="#AAA" text-anchor="middle" font-family="Pretendard, sans-serif">꽃사슴</text>
+
+        <!-- Bottom Nav -->
+        <rect x="0" y="530" width="300" height="50" fill="#2C2C2C"/>
+        <text x="30" y="558" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">상점</text>
+        <text x="150" y="558" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">내 정보</text>
+        <text x="270" y="558" font-size="9" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">연전</text>
+      </svg>
+    </div>
+
+    <div class="content-right">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th style="width:50px;">번호</th>
+            <th style="width:110px;">이름</th>
+            <th style="width:80px;">상태</th>
+            <th>기능 설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>등급 선택 탭</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>C→B / B→A / A→S 3개 탭 전환<br>선택한 탭에 따라 필요 재료 수량과 슬롯 개수 변경<br>합성 불가 등급 탭은 비활성화 처리</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>합성 재료 슬롯</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>C→B: 4칸 / B→A: 3칸 / A→S: 2칸<br>슬롯 터치 시 해당 등급의 만렙 펫 선택 팝업 출력<br><span class="highlight">만렙이 아닌 펫은 선택 불가(흐리게 처리)</span><br>동일 펫을 여러 슬롯에 배치 가능 (보유 수량 내)</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>결과 슬롯</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>상위 등급 펫 1마리 표시<br>합성 전: '?' 아이콘 + 결과 등급 배지<br>합성 후: 획득한 펫 아이콘 + 이름 + 등급</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>합성 버튼</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>모든 재료 슬롯이 채워진 경우 활성화<br>터치 시 합성 연출 재생 → 랜덤 상위 등급 펫 획득<br>합성 시 '펫 먹이' 보상 추가 획득</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>자동합성 버튼</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>터치 시 자동합성 설정 팝업 출력<br>C등급 / B등급 선택 가능 (복수 선택 가능)<br>선택한 등급의 합성 가능한 모든 만렙 펫을 한 번에 합성</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td>합성 가능 펫 목록</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>현재 선택된 등급 탭에 해당하는 만렙 펫 목록 출력<br>1열 4개 그리드, 상하 스크롤<br>만렙 펫만 활성 표시, 비만렙 흐리게 처리<br>펫 아이콘 터치 시 재료 슬롯에 자동 배치</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="page-number">13</div>
+</div>
+
+<!-- PAGE 14: DESCRIPTION - 펫 합성 규칙 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title">펫 합성 규칙</div>
+  <div class="page-subtitle">만렙 펫을 소모하여 상위 등급 펫을 획득하는 합성 시스템입니다.</div>
+
+  <div class="content-row">
+    <div class="content-left">
+      <svg viewBox="0 0 300 500" width="300" style="border:1px solid #ddd; border-radius: 8px; background: #FAFAFA;">
+        <rect x="0" y="0" width="300" height="28" fill="#333" rx="8"/>
+        <text x="20" y="18" font-size="10" fill="#fff" font-family="Pretendard, sans-serif">유저닉네임</text>
+        <rect x="0" y="28" width="300" height="36" fill="#fff" stroke="#DDD"/>
+        <text x="16" y="50" font-size="14" fill="#333" font-family="Pretendard, sans-serif" font-weight="700">&lt; 펫 합성</text>
+
+        <!-- Tabs -->
+        <rect x="22" y="72" width="80" height="22" rx="4" fill="#F0F0F0" stroke="#CCC"/>
+        <text x="62" y="87" font-size="9" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">C &#x2192; B</text>
+        <rect x="110" y="72" width="80" height="22" rx="4" fill="#C0392B"/>
+        <text x="150" y="87" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">B &#x2192; A</text>
+        <rect x="198" y="72" width="80" height="22" rx="4" fill="#F0F0F0" stroke="#CCC"/>
+        <text x="238" y="87" font-size="9" fill="#666" text-anchor="middle" font-family="Pretendard, sans-serif">A &#x2192; S</text>
+
+        <!-- Slots clean -->
+        <rect x="20" y="106" width="50" height="56" rx="6" fill="#FFF5E0" stroke="#E8C840"/>
+        <circle cx="45" cy="128" r="12" fill="#F0E0A0"/>
+        <rect x="76" y="106" width="50" height="56" rx="6" fill="#FFF5E0" stroke="#E8C840"/>
+        <circle cx="101" cy="128" r="12" fill="#F0E0A0"/>
+        <rect x="132" y="106" width="50" height="56" rx="6" fill="#F5F5F5" stroke="#DDD" stroke-dasharray="4,2"/>
+        <text x="157" y="138" font-size="14" fill="#CCC" text-anchor="middle">+</text>
+        <text x="205" y="138" font-size="22" fill="#C0392B" text-anchor="middle" font-weight="700">&#x2192;</text>
+        <rect x="230" y="106" width="50" height="56" rx="6" fill="#F0F0F0" stroke="#DDD"/>
+        <text x="255" y="138" font-size="18" fill="#999" text-anchor="middle">?</text>
+        <rect x="232" y="108" width="16" height="10" rx="2" fill="#27AE60"/>
+        <text x="240" y="116" font-size="6" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">A</text>
+
+        <rect x="18" y="174" width="128" height="24" rx="6" fill="#AAAAAA"/>
+        <text x="82" y="190" font-size="10" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">합성</text>
+        <rect x="154" y="174" width="128" height="24" rx="6" fill="#333"/>
+        <text x="218" y="190" font-size="10" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">자동합성</text>
+
+        <!-- Grid -->
+        <rect x="22" y="210" width="60" height="56" rx="6" fill="#FFF5E0" stroke="#E8C840"/>
+        <rect x="90" y="210" width="60" height="56" rx="6" fill="#FFF5E0" stroke="#E8C840"/>
+        <rect x="158" y="210" width="60" height="56" rx="6" fill="#FFF5E0" stroke="#E8C840"/>
+        <rect x="226" y="210" width="60" height="56" rx="6" fill="#F0F0F0" stroke="#DDD" opacity="0.6"/>
+        <rect x="22" y="274" width="60" height="56" rx="6" fill="#F0F0F0" stroke="#DDD" opacity="0.6"/>
+        <rect x="90" y="274" width="60" height="56" rx="6" fill="#F0F0F0" stroke="#DDD" opacity="0.6"/>
+
+        <rect x="0" y="450" width="300" height="50" fill="#2C2C2C"/>
+        <text x="150" y="478" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">내 정보</text>
+      </svg>
+    </div>
+
+    <div class="content-right">
+      <div class="desc-section">
+        <div class="desc-title">합성 조건</div>
+        <ul class="desc-list">
+          <li><span style="font-weight:700">만렙(최대 강화)</span> 상태의 펫만 합성 재료로 사용 가능</li>
+          <li>합성 재료로 사용된 펫은 소멸</li>
+          <li>장착 중인 펫은 합성 재료로 선택 불가 (해제 후 사용)</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">합성 등급별 필요 수량</div>
+        <ul class="desc-list">
+          <li>C → B: 만렙 C등급 펫 <span style="font-weight:700;color:var(--accent)">4마리</span> → 랜덤 B등급 펫 1마리</li>
+          <li>B → A: 만렙 B등급 펫 <span style="font-weight:700;color:var(--accent)">3마리</span> → 랜덤 A등급 펫 1마리</li>
+          <li>A → S: 만렙 A등급 펫 <span style="font-weight:700;color:var(--accent)">2마리</span> → 랜덤 S등급 펫 1마리</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">합성 결과</div>
+        <ul class="desc-list">
+          <li>결과 펫은 해당 상위 등급 풀에서 랜덤 선택</li>
+          <li>이미 보유한 펫이 나올 경우 자동 강화 처리 (강화 가능 상태인 경우)</li>
+          <li>이미 만강 상태인 펫이 나올 경우 펫 먹이로 자동 변환</li>
+          <li>합성 1회당 '펫 먹이' 추가 보상 지급</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">자동합성</div>
+        <ul class="desc-list">
+          <li>C등급 / B등급 중 선택 가능 (A등급은 수동 합성만 가능)</li>
+          <li>선택 등급의 모든 합성 가능한 만렙 펫을 순차 합성</li>
+          <li>합성 횟수와 결과를 일괄 표시하는 결과 팝업 출력</li>
+          <li>자동합성 중 획득한 상위 등급 펫이 즉시 만렙이 되어 추가 합성 대상이 되지는 않음</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="page-number">14</div>
+</div>
+
+<!-- PAGE 15: DATA TABLE - PetSynthesis -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title"><span style="text-decoration:underline">PetSynthesis</span> (펫 합성 테이블)</div>
+  <div class="page-subtitle"></div>
+
+  <table class="data-table" style="max-width: 800px;">
+    <thead>
+      <tr><th>Id</th><th>SourceGrade</th><th>TargetGrade</th><th>RequiredCount</th><th>BonusFeedAmount</th></tr>
+    </thead>
+    <tbody>
+      <tr class="type-row"><td>A</td><td>A</td><td>A</td><td>A</td><td>A</td></tr>
+      <tr class="field-row"><td>int</td><td>enum:PetGrade</td><td>enum:PetGrade</td><td>int</td><td>int</td></tr>
+    </tbody>
+  </table>
+
+  <div class="field-desc" style="margin-top: 24px;">
+    <p>&#x2022; <span class="field-name">Id</span> <span class="field-type">(int)</span>: 합성 규칙 고유 식별자</p>
+    <p>&#x2022; <span class="field-name">SourceGrade</span> <span class="field-type">(enum:PetGrade)</span>: 합성 재료 펫의 등급. C=1, B=2, A=3</p>
+    <p>&#x2022; <span class="field-name">TargetGrade</span> <span class="field-type">(enum:PetGrade)</span>: 합성 결과 펫의 등급. B=2, A=3, S=4</p>
+    <p>&#x2022; <span class="field-name">RequiredCount</span> <span class="field-type">(int)</span>: 합성에 필요한 만렙 펫 수. C→B: 4, B→A: 3, A→S: 2</p>
+    <p>&#x2022; <span class="field-name">BonusFeedAmount</span> <span class="field-type">(int)</span>: 합성 시 보너스로 지급되는 펫 먹이 수량</p>
+  </div>
+
+  <div class="note-box" style="margin-top: 32px;">
+    &#x2022; PetGrade enum: None=0, C=1, B=2, A=3, S=4, SS=5
+  </div>
+  <div class="page-number">15</div>
+</div>
+
+<!-- PAGE 16: SECTION DIVIDER - 펫 제작 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="section-divider"><h1>펫 제작</h1></div>
+  <div class="page-number">16</div>
+</div>
+
+<!-- PAGE 17: NUMBERED SPEC - 펫 제작 화면 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title">펫 제작 화면</div>
+  <div class="page-subtitle">지정된 S등급 펫 조합으로 SS등급 펫을 제작하는 최상위 시스템입니다.</div>
+
+  <div class="content-row">
+    <div class="content-left">
+      <svg viewBox="0 0 300 580" width="300" style="border:1px solid #ddd; border-radius: 8px; background: #FAFAFA;">
+        <rect x="0" y="0" width="300" height="28" fill="#333" rx="8"/>
+        <text x="20" y="18" font-size="10" fill="#fff" font-family="Pretendard, sans-serif">유저닉네임</text>
+        <rect x="214" y="8" width="40" height="12" rx="3" fill="#FFD700"/>
+
+        <rect x="0" y="28" width="300" height="36" fill="#fff" stroke="#DDD"/>
+        <text x="16" y="50" font-size="14" fill="#333" font-family="Pretendard, sans-serif" font-weight="700">&lt; 펫 제작</text>
+
+        <!-- 1 Material Area -->
+        <rect x="12" y="72" width="276" height="120" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="72" r="10" fill="#C0392B"/>
+        <text x="8" y="76" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">1</text>
+        <!-- Material 1: owned + max -->
+        <rect x="24" y="82" width="70" height="80" rx="8" fill="#FFF5E0" stroke="#E8C840" stroke-width="2"/>
+        <circle cx="59" cy="112" r="18" fill="#F0E0A0"/>
+        <rect x="26" y="84" width="18" height="12" rx="2" fill="#8E44AD"/>
+        <text x="35" y="93" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">S</text>
+        <rect x="48" y="84" width="22" height="12" rx="2" fill="#FFD700"/>
+        <text x="59" y="93" font-size="6" fill="#333" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">MAX</text>
+        <text x="59" y="148" font-size="7" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">번개 독수리</text>
+        <!-- Checkmark -->
+        <circle cx="80" cy="148" r="7" fill="#27AE60"/>
+        <text x="80" y="152" font-size="8" fill="#fff" text-anchor="middle">&#x2713;</text>
+
+        <!-- Material 2: not owned (silhouette) -->
+        <rect x="110" y="82" width="70" height="80" rx="8" fill="#F0F0F0" stroke="#DDD" stroke-width="2"/>
+        <circle cx="145" cy="112" r="18" fill="#E8E8E8"/>
+        <text x="145" y="116" font-size="14" fill="#BBB" text-anchor="middle">&#x1F512;</text>
+        <rect x="112" y="84" width="18" height="12" rx="2" fill="#8E44AD" opacity="0.5"/>
+        <text x="121" y="93" font-size="7" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">S</text>
+        <text x="145" y="148" font-size="7" fill="#AAA" text-anchor="middle" font-family="Pretendard, sans-serif">화염 사자</text>
+
+        <!-- Arrow -->
+        <text x="208" y="124" font-size="24" fill="#C0392B" text-anchor="middle" font-weight="700">&#x2192;</text>
+
+        <!-- 2 Result SS Pet -->
+        <rect x="224" y="74" width="56" height="110" rx="8" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="296" cy="74" r="10" fill="#C0392B"/>
+        <text x="296" y="78" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">2</text>
+        <rect x="230" y="82" width="44" height="70" rx="6" fill="#FFF5E0" stroke="#FFD700" stroke-width="2"/>
+        <circle cx="252" cy="110" r="16" fill="#F0E0A0"/>
+        <rect x="232" y="84" width="18" height="12" rx="2" fill="#FFD700"/>
+        <text x="241" y="93" font-size="7" fill="#333" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">SS</text>
+        <text x="252" y="166" font-size="7" fill="#333" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">폭풍 그리폰</text>
+
+        <!-- 3 Craft Button -->
+        <rect x="12" y="200" width="276" height="36" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="200" r="10" fill="#C0392B"/>
+        <text x="8" y="204" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">3</text>
+        <rect x="60" y="206" width="180" height="24" rx="6" fill="#AAAAAA"/>
+        <text x="150" y="222" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">제작 (재료 부족)</text>
+
+        <!-- 4 SS Pet List -->
+        <rect x="12" y="248" width="276" height="210" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="248" r="10" fill="#C0392B"/>
+        <text x="8" y="252" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">4</text>
+
+        <!-- Row 1: 3 SS pets -->
+        <rect x="22" y="260" width="80" height="80" rx="8" fill="#FFF5E0" stroke="#FFD700" stroke-width="1.5"/>
+        <circle cx="62" cy="290" r="18" fill="#F0E0A0"/>
+        <rect x="24" y="262" width="20" height="12" rx="2" fill="#FFD700"/>
+        <text x="34" y="271" font-size="7" fill="#333" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">SS</text>
+        <text x="62" y="330" font-size="7" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">폭풍 그리폰</text>
+
+        <rect x="110" y="260" width="80" height="80" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+        <circle cx="150" cy="290" r="18" fill="#E8E8E8"/>
+        <rect x="112" y="262" width="20" height="12" rx="2" fill="#FFD700" opacity="0.5"/>
+        <text x="122" y="271" font-size="7" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">SS</text>
+        <text x="150" y="330" font-size="7" fill="#AAA" text-anchor="middle" font-family="Pretendard, sans-serif">심연의 용</text>
+
+        <rect x="198" y="260" width="80" height="80" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+        <circle cx="238" cy="290" r="18" fill="#E8E8E8"/>
+        <rect x="200" y="262" width="20" height="12" rx="2" fill="#FFD700" opacity="0.5"/>
+        <text x="210" y="271" font-size="7" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">SS</text>
+        <text x="238" y="330" font-size="7" fill="#AAA" text-anchor="middle" font-family="Pretendard, sans-serif">천상의 봉황</text>
+
+        <!-- Row 2: 3 SS pets -->
+        <rect x="22" y="350" width="80" height="80" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+        <circle cx="62" cy="380" r="18" fill="#E8E8E8"/>
+        <text x="62" y="420" font-size="7" fill="#AAA" text-anchor="middle" font-family="Pretendard, sans-serif">얼음 피닉스</text>
+
+        <rect x="110" y="350" width="80" height="80" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+        <circle cx="150" cy="380" r="18" fill="#E8E8E8"/>
+        <text x="150" y="420" font-size="7" fill="#AAA" text-anchor="middle" font-family="Pretendard, sans-serif">대지의 골렘</text>
+
+        <rect x="198" y="350" width="80" height="80" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+        <circle cx="238" cy="380" r="18" fill="#E8E8E8"/>
+        <text x="238" y="420" font-size="7" fill="#AAA" text-anchor="middle" font-family="Pretendard, sans-serif">암흑 유니콘</text>
+
+        <!-- Bottom Nav -->
+        <rect x="0" y="530" width="300" height="50" fill="#2C2C2C"/>
+        <text x="150" y="558" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">내 정보</text>
+      </svg>
+    </div>
+
+    <div class="content-right">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th style="width:50px;">번호</th>
+            <th style="width:110px;">이름</th>
+            <th style="width:80px;">상태</th>
+            <th>기능 설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>제작 재료 영역</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>좌우 2칸의 S등급 펫 슬롯<br>보유 + 만강 상태: 아이콘 활성(컬러) + 체크 마크<br>보유 + 미만강 상태: 아이콘 활성 + 현재 강화 단계 표시<br>미보유 상태: 실루엣(흑백) + 자물쇠 아이콘</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>결과 SS 펫 영역</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>제작될 SS등급 펫 아이콘(대형) + 이름 + SS 등급 배지<br>펫 아이콘 터치 시 해당 SS 펫의 상세 정보 팝업 출력<br>액티브/패시브 스킬 미리보기 가능</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>제작 버튼</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>2마리의 지정 S등급 만강 펫이 모두 보유된 경우 활성화<br>터치 시 제작 확인 팝업 → 확인 시 제작 연출 → SS등급 펫 획득<br><span class="highlight">재료 S등급 펫 2마리는 소멸</span></td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>SS 펫 목록</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>제작 가능한 전체 SS 펫 6종 목록 표시<br>1열 3개 그리드 배치<br>각 아이콘 터치 시 상단 재료 영역에 해당 SS 펫의 재료 S 펫 표시<br>제작 가능 상태: 아이콘 활성 + 느낌표 뱃지<br>재료 미충족 상태: 아이콘 흐리게 처리</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="page-number">17</div>
+</div>
+
+<!-- PAGE 18: DESCRIPTION - 펫 제작 규칙 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title">펫 제작 규칙</div>
+  <div class="page-subtitle">지정된 S등급 펫 조합으로 SS등급 펫을 제작하는 최상위 시스템입니다.</div>
+
+  <div class="content-row">
+    <div class="content-left">
+      <svg viewBox="0 0 300 500" width="300" style="border:1px solid #ddd; border-radius: 8px; background: #FAFAFA;">
+        <rect x="0" y="0" width="300" height="28" fill="#333" rx="8"/>
+        <text x="20" y="18" font-size="10" fill="#fff" font-family="Pretendard, sans-serif">유저닉네임</text>
+        <rect x="0" y="28" width="300" height="36" fill="#fff" stroke="#DDD"/>
+        <text x="16" y="50" font-size="14" fill="#333" font-family="Pretendard, sans-serif" font-weight="700">&lt; 펫 제작</text>
+
+        <!-- Materials clean -->
+        <rect x="24" y="76" width="70" height="76" rx="8" fill="#FFF5E0" stroke="#E8C840" stroke-width="2"/>
+        <circle cx="59" cy="104" r="16" fill="#F0E0A0"/>
+        <text x="59" y="140" font-size="7" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">번개 독수리</text>
+        <rect x="110" y="76" width="70" height="76" rx="8" fill="#F0F0F0" stroke="#DDD"/>
+        <circle cx="145" cy="104" r="16" fill="#E8E8E8"/>
+        <text x="145" y="108" font-size="12" fill="#BBB" text-anchor="middle">&#x1F512;</text>
+        <text x="145" y="140" font-size="7" fill="#AAA" text-anchor="middle" font-family="Pretendard, sans-serif">화염 사자</text>
+        <text x="208" y="116" font-size="22" fill="#C0392B" text-anchor="middle" font-weight="700">&#x2192;</text>
+        <rect x="230" y="80" width="50" height="68" rx="6" fill="#FFF5E0" stroke="#FFD700" stroke-width="2"/>
+        <circle cx="255" cy="106" r="14" fill="#F0E0A0"/>
+        <text x="255" y="140" font-size="7" fill="#333" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">SS 그리폰</text>
+
+        <rect x="60" y="166" width="180" height="24" rx="6" fill="#AAAAAA"/>
+        <text x="150" y="182" font-size="10" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">제작 (재료 부족)</text>
+
+        <!-- SS list -->
+        <rect x="22" y="206" width="80" height="70" rx="8" fill="#FFF5E0" stroke="#FFD700"/>
+        <rect x="110" y="206" width="80" height="70" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+        <rect x="198" y="206" width="80" height="70" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+        <rect x="22" y="284" width="80" height="70" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+        <rect x="110" y="284" width="80" height="70" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+        <rect x="198" y="284" width="80" height="70" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+
+        <rect x="0" y="450" width="300" height="50" fill="#2C2C2C"/>
+        <text x="150" y="478" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">내 정보</text>
+      </svg>
+    </div>
+
+    <div class="content-right">
+      <div class="desc-section">
+        <div class="desc-title">제작 조건</div>
+        <ul class="desc-list">
+          <li>지정된 S등급 펫 2마리가 모두 <span style="font-weight:700;color:var(--accent)">만강(최대 강화, +2)</span> 상태여야 제작 가능</li>
+          <li>제작 재료 S등급 펫은 고정 조합 — 임의 S 펫 사용 불가</li>
+          <li>장착 중인 S등급 펫은 제작 재료로 사용 불가 (해제 후 사용)</li>
+          <li>제작 완료 시 재료 S등급 펫 2마리는 소멸</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">제작 결과</div>
+        <ul class="desc-list">
+          <li>SS등급 펫은 강화 불가 (0회) — 제작 시 완성 상태</li>
+          <li>SS등급 펫은 뽑기에서 획득 불가, 오직 제작으로만 획득</li>
+          <li>총 6종의 SS등급 펫 존재, 각각 고유 조합의 S등급 펫 2마리 필요</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">기획 의도</div>
+        <ul class="desc-list">
+          <li>특정 S등급 펫이 필요한 이유를 명확히 제공</li>
+          <li>제작 탭 자체가 펫 콘텐츠의 최종 목표를 제시하는 역할</li>
+          <li>S등급 펫 수집에 대한 동기 부여</li>
+          <li>SS등급 펫의 희소성과 성취감 극대화</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">예외 처리</div>
+        <ul class="desc-list">
+          <li>이미 보유한 SS 펫의 제작 레시피는 목록에서 '보유' 뱃지 표시, 재제작 불가</li>
+          <li>재료 S 펫 중 하나라도 장착 중인 경우: '장착 해제 후 제작 가능합니다' 안내 팝업</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="page-number">18</div>
+</div>
+
+<!-- PAGE 19: SECTION DIVIDER - 교환소 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="section-divider"><h1>교환소</h1></div>
+  <div class="page-number">19</div>
+</div>
+
+<!-- PAGE 20: NUMBERED SPEC - 교환소 화면 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title">교환소 화면</div>
+  <div class="page-subtitle">펫 먹이를 소모하여 원하는 S등급 펫을 지정 획득할 수 있는 천장 시스템입니다.</div>
+
+  <div class="content-row">
+    <div class="content-left">
+      <svg viewBox="0 0 300 580" width="300" style="border:1px solid #ddd; border-radius: 8px; background: #FAFAFA;">
+        <rect x="0" y="0" width="300" height="28" fill="#333" rx="8"/>
+        <text x="20" y="18" font-size="10" fill="#fff" font-family="Pretendard, sans-serif">유저닉네임</text>
+        <rect x="214" y="8" width="40" height="12" rx="3" fill="#FFD700"/>
+
+        <rect x="0" y="28" width="300" height="36" fill="#fff" stroke="#DDD"/>
+        <text x="16" y="50" font-size="14" fill="#333" font-family="Pretendard, sans-serif" font-weight="700">&lt; 교환소</text>
+
+        <!-- 1 Pet Feed Count -->
+        <rect x="180" y="72" width="108" height="28" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="296" cy="72" r="10" fill="#C0392B"/>
+        <text x="296" y="76" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">1</text>
+        <rect x="186" y="76" width="20" height="20" rx="4" fill="#27AE60"/>
+        <text x="196" y="90" font-size="8" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">&#x1F356;</text>
+        <text x="224" y="90" font-size="12" fill="#333" font-weight="700" font-family="Pretendard, sans-serif">320</text>
+
+        <!-- 2 S-Grade Pet Grid -->
+        <rect x="12" y="108" width="276" height="280" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="108" r="10" fill="#C0392B"/>
+        <text x="8" y="112" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">2</text>
+
+        <!-- Row 1 -->
+        <rect x="22" y="118" width="80" height="80" rx="8" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <rect x="24" y="120" width="18" height="12" rx="2" fill="#8E44AD"/>
+        <text x="33" y="129" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">S</text>
+        <circle cx="62" cy="148" r="16" fill="#F0E0A0"/>
+        <text x="62" y="178" font-size="7" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">번개 독수리</text>
+        <text x="62" y="190" font-size="7" fill="#8E44AD" text-anchor="middle" font-family="Pretendard, sans-serif">&#x1F356; 200</text>
+
+        <rect x="110" y="118" width="80" height="80" rx="8" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <rect x="112" y="120" width="18" height="12" rx="2" fill="#8E44AD"/>
+        <text x="121" y="129" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">S</text>
+        <circle cx="150" cy="148" r="16" fill="#F0E0A0"/>
+        <text x="150" y="178" font-size="7" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">화염 사자</text>
+        <text x="150" y="190" font-size="7" fill="#8E44AD" text-anchor="middle" font-family="Pretendard, sans-serif">&#x1F356; 200</text>
+
+        <rect x="198" y="118" width="80" height="80" rx="8" fill="#FFF5E0" stroke="#E8C840" stroke-width="1.5"/>
+        <rect x="200" y="120" width="18" height="12" rx="2" fill="#8E44AD"/>
+        <text x="209" y="129" font-size="7" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">S</text>
+        <circle cx="238" cy="148" r="16" fill="#F0E0A0"/>
+        <text x="238" y="178" font-size="7" fill="#333" text-anchor="middle" font-family="Pretendard, sans-serif">얼음 늑대</text>
+        <text x="238" y="190" font-size="7" fill="#8E44AD" text-anchor="middle" font-family="Pretendard, sans-serif">&#x1F356; 200</text>
+
+        <!-- Row 2 (dimmed - insufficient feed) -->
+        <rect x="22" y="206" width="80" height="80" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+        <rect x="24" y="208" width="18" height="12" rx="2" fill="#8E44AD" opacity="0.5"/>
+        <text x="33" y="217" font-size="7" fill="#fff" text-anchor="middle" font-family="Pretendard, sans-serif">S</text>
+        <circle cx="62" cy="236" r="16" fill="#E8E8E8"/>
+        <text x="62" y="266" font-size="7" fill="#AAA" text-anchor="middle" font-family="Pretendard, sans-serif">바다 거북</text>
+        <text x="62" y="278" font-size="7" fill="#C0392B" text-anchor="middle" font-family="Pretendard, sans-serif">&#x1F356; 200</text>
+
+        <rect x="110" y="206" width="80" height="80" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+        <circle cx="150" cy="236" r="16" fill="#E8E8E8"/>
+        <text x="150" y="266" font-size="7" fill="#AAA" text-anchor="middle" font-family="Pretendard, sans-serif">대지 황소</text>
+        <text x="150" y="278" font-size="7" fill="#C0392B" text-anchor="middle" font-family="Pretendard, sans-serif">&#x1F356; 200</text>
+
+        <rect x="198" y="206" width="80" height="80" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+        <circle cx="238" cy="236" r="16" fill="#E8E8E8"/>
+        <text x="238" y="266" font-size="7" fill="#AAA" text-anchor="middle" font-family="Pretendard, sans-serif">그림자 뱀</text>
+        <text x="238" y="278" font-size="7" fill="#C0392B" text-anchor="middle" font-family="Pretendard, sans-serif">&#x1F356; 200</text>
+
+        <!-- 3 Preview Area -->
+        <rect x="12" y="400" width="276" height="66" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="400" r="10" fill="#C0392B"/>
+        <text x="8" y="404" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">3</text>
+        <rect x="22" y="408" width="50" height="50" rx="6" fill="#FFF5E0" stroke="#E8C840"/>
+        <circle cx="47" cy="428" r="14" fill="#F0E0A0"/>
+        <text x="84" y="424" font-size="12" fill="#333" font-weight="700" font-family="Pretendard, sans-serif">번개 독수리</text>
+        <text x="84" y="440" font-size="9" fill="#666" font-family="Pretendard, sans-serif">액티브: 뇌전 강타 / 패시브: 공격력</text>
+
+        <!-- 4 Exchange Button -->
+        <rect x="12" y="476" width="276" height="36" rx="6" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,3"/>
+        <circle cx="8" cy="476" r="10" fill="#C0392B"/>
+        <text x="8" y="480" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">4</text>
+        <rect x="60" y="480" width="180" height="26" rx="6" fill="#4A90D9"/>
+        <text x="150" y="497" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">교환 (&#x1F356; 200)</text>
+
+        <rect x="0" y="530" width="300" height="50" fill="#2C2C2C"/>
+        <text x="150" y="558" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">내 정보</text>
+      </svg>
+    </div>
+
+    <div class="content-right">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th style="width:50px;">번호</th>
+            <th style="width:120px;">이름</th>
+            <th style="width:80px;">상태</th>
+            <th>기능 설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>보유 펫 먹이 표시</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>상단 우측에 펫 먹이 아이콘 + 현재 보유 수량 표시<br>수량 변동 시 애니메이션 연출</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>교환 가능 펫 목록</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>S등급 펫 전체 12종 출력, 1열 3개 그리드<br>교환 가능: 아이콘 활성(컬러), 필요 수량 보라색 표시<br>교환 불가: 아이콘 비활성(흐리게), 부족 수량 빨간색 표시<br><span class="highlight">이미 보유한 펫도 교환 가능</span> (강화/합성/제작 재료용)<br>펫 아이콘 터치 시 하단 미리보기 영역에 정보 표시</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>펫 미리보기 영역</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>선택한 S등급 펫의 아이콘(대형), 이름, 액티브/패시브 스킬 요약 표시<br>펫 미선택 시: '교환할 펫을 선택해주세요' 텍스트</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>교환 버튼</td>
+            <td><span class="badge-new">신규</span></td>
+            <td>펫 선택 + 펫 먹이 수량 충족 시 활성화<br>터치 시 교환 확인 팝업 → 확인 시 펫 먹이 차감 + S등급 펫 획득<br>획득한 펫이 이미 보유 중이면 자동 강화 처리</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="page-number">20</div>
+</div>
+
+<!-- PAGE 21: DESCRIPTION - 교환소 규칙 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title">교환소 규칙</div>
+  <div class="page-subtitle">펫 먹이를 소모하여 원하는 S등급 펫을 지정 획득할 수 있는 천장 시스템입니다.</div>
+
+  <div class="content-row">
+    <div class="content-left">
+      <svg viewBox="0 0 300 500" width="300" style="border:1px solid #ddd; border-radius: 8px; background: #FAFAFA;">
+        <rect x="0" y="0" width="300" height="28" fill="#333" rx="8"/>
+        <text x="20" y="18" font-size="10" fill="#fff" font-family="Pretendard, sans-serif">유저닉네임</text>
+        <rect x="0" y="28" width="300" height="36" fill="#fff" stroke="#DDD"/>
+        <text x="16" y="50" font-size="14" fill="#333" font-family="Pretendard, sans-serif" font-weight="700">&lt; 교환소</text>
+        <rect x="186" y="72" width="20" height="20" rx="4" fill="#27AE60"/>
+        <text x="214" y="86" font-size="11" fill="#333" font-weight="700" font-family="Pretendard, sans-serif">320</text>
+
+        <rect x="22" y="104" width="80" height="74" rx="8" fill="#FFF5E0" stroke="#E8C840"/>
+        <rect x="110" y="104" width="80" height="74" rx="8" fill="#FFF5E0" stroke="#E8C840"/>
+        <rect x="198" y="104" width="80" height="74" rx="8" fill="#FFF5E0" stroke="#E8C840"/>
+        <rect x="22" y="186" width="80" height="74" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+        <rect x="110" y="186" width="80" height="74" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+        <rect x="198" y="186" width="80" height="74" rx="8" fill="#F0F0F0" stroke="#DDD" opacity="0.7"/>
+
+        <rect x="22" y="280" width="256" height="50" rx="6" fill="#F8F8F8" stroke="#DDD"/>
+        <text x="150" y="310" font-size="10" fill="#999" text-anchor="middle" font-family="Pretendard, sans-serif">교환할 펫을 선택해주세요</text>
+
+        <rect x="60" y="344" width="180" height="26" rx="6" fill="#4A90D9"/>
+        <text x="150" y="361" font-size="11" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">교환</text>
+
+        <rect x="0" y="450" width="300" height="50" fill="#2C2C2C"/>
+        <text x="150" y="478" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Pretendard, sans-serif">내 정보</text>
+      </svg>
+    </div>
+
+    <div class="content-right">
+      <div class="desc-section">
+        <div class="desc-title">접근</div>
+        <ul class="desc-list">
+          <li>로비 → 내 정보 → [펫] 탭 → [교환소] 버튼 터치</li>
+          <li>교환소 화면으로 전환</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">펫 먹이 획득 경로</div>
+        <ul class="desc-list">
+          <li>펫 합성 시 보너스로 획득 (합성 1회당 일정량 지급)</li>
+          <li>만강 펫 중복 획득 시 자동 변환으로 획득</li>
+          <li>이벤트 보상 등 추가 획득 경로 확장 가능</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">교환 규칙</div>
+        <ul class="desc-list">
+          <li>S등급 펫 12종 중 원하는 펫을 지정 선택하여 교환</li>
+          <li>교환 시 펫 먹이 소모 (S등급 펫 1마리당 고정 수량 소모)</li>
+          <li>교환 횟수 제한 없음</li>
+          <li>이미 보유한 S 펫도 교환 가능 (강화 재료 또는 제작 재료 목적)</li>
+        </ul>
+      </div>
+      <div class="desc-section">
+        <div class="desc-title">기획 의도</div>
+        <ul class="desc-list">
+          <li>원하는 SS를 제작하기 위해 필요한 S가 랜덤 합성으로만 획득될 때의 스트레스 완화 장치</li>
+          <li><span style="font-weight:700">합성만 꾸준히 하면 원하는 S를 얻을 수 있는 천장(pity) 시스템</span></li>
+          <li>펫 시스템 전체의 장기적 목표 도달 보장</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="page-number">21</div>
+</div>
+
+<!-- PAGE 22: SECTION DIVIDER - 밸런스 데이터 테이블 -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="section-divider"><h1>밸런스 데이터 테이블</h1></div>
+  <div class="page-number">22</div>
+</div>
+
+<!-- PAGE 23: DATA TABLE - PetGacha -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title"><span style="text-decoration:underline">PetGacha</span> (펫 뽑기 확률 테이블)</div>
+  <div class="page-subtitle"></div>
+
+  <table class="data-table" style="max-width: 800px;">
+    <thead>
+      <tr><th>Id</th><th>Grade</th><th>PetId</th><th>Weight</th><th>GroupWeight</th></tr>
+    </thead>
+    <tbody>
+      <tr class="type-row"><td>A</td><td>A</td><td>A</td><td>A</td><td>A</td></tr>
+      <tr class="field-row"><td>int</td><td>enum:PetGrade</td><td>int</td><td>int</td><td>int</td></tr>
+    </tbody>
+  </table>
+
+  <div class="field-desc" style="margin-top: 24px;">
+    <p>&#x2022; <span class="field-name">Id</span> <span class="field-type">(int)</span>: 뽑기 항목 고유 식별자</p>
+    <p>&#x2022; <span class="field-name">Grade</span> <span class="field-type">(enum:PetGrade)</span>: 펫 등급 (C=1, B=2, A=3, S=4)</p>
+    <p style="padding-left: 24px;">PetGrade: None=0, C=1, B=2, A=3, S=4, SS=5</p>
+    <p>&#x2022; <span class="field-name">PetId</span> <span class="field-type">(int)</span>: 뽑기 결과로 획득하는 펫의 고유 Id (PetMaster 테이블 참조)</p>
+    <p>&#x2022; <span class="field-name">Weight</span> <span class="field-type">(int)</span>: 같은 등급 내 개별 펫의 뽑기 가중치 (동일 등급 내 균등 배분 시 동일 값)</p>
+    <p>&#x2022; <span class="field-name">GroupWeight</span> <span class="field-type">(int)</span>: 등급 그룹의 전체 가중치. C=4000, B=3500, A=2000, S=500 (만분율)</p>
+  </div>
+  <div class="page-number">23</div>
+</div>
+
+<!-- PAGE 24: DATA TABLE - PetEnhance -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title"><span style="text-decoration:underline">PetEnhance</span> (펫 강화 테이블)</div>
+  <div class="page-subtitle"></div>
+
+  <table class="data-table" style="max-width: 900px;">
+    <thead>
+      <tr><th>Id</th><th>Grade</th><th>EnhanceStep</th><th>ActiveCooldownRate</th><th>PassiveEffectRate</th></tr>
+    </thead>
+    <tbody>
+      <tr class="type-row"><td>A</td><td>A</td><td>A</td><td>A</td><td>A</td></tr>
+      <tr class="field-row"><td>int</td><td>enum:PetGrade</td><td>int</td><td>double</td><td>double</td></tr>
+    </tbody>
+  </table>
+
+  <div class="field-desc" style="margin-top: 24px;">
+    <p>&#x2022; <span class="field-name">Id</span> <span class="field-type">(int)</span>: 강화 단계 고유 식별자</p>
+    <p>&#x2022; <span class="field-name">Grade</span> <span class="field-type">(enum:PetGrade)</span>: 펫 등급. C/SS는 강화 불가이므로 B, A, S만 존재</p>
+    <p>&#x2022; <span class="field-name">EnhanceStep</span> <span class="field-type">(int)</span>: 현재 강화 단계 (0=기본, 1=+1강화, 2=+2강화)</p>
+    <p>&#x2022; <span class="field-name">ActiveCooldownRate</span> <span class="field-type">(double)</span>: 액티브 스킬 쿨타임 배율. 1.0=기본, 0.8=20% 감소. 강화당 약 20% 감소</p>
+    <p>&#x2022; <span class="field-name">PassiveEffectRate</span> <span class="field-type">(double)</span>: 패시브 스킬 효과 배율. 1.0=기본, 1.5=50% 증가. 강화당 약 50% 증가</p>
+  </div>
+  <div class="page-number">24</div>
+</div>
+
+<!-- PAGE 25: DATA TABLE - PetSynthesis (full) -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title"><span style="text-decoration:underline">PetSynthesis</span> (펫 합성 테이블)</div>
+  <div class="page-subtitle"></div>
+
+  <table class="data-table" style="max-width: 800px;">
+    <thead>
+      <tr><th>Id</th><th>SourceGrade</th><th>TargetGrade</th><th>RequiredCount</th><th>BonusFeedAmount</th></tr>
+    </thead>
+    <tbody>
+      <tr class="type-row"><td>A</td><td>A</td><td>A</td><td>A</td><td>A</td></tr>
+      <tr class="field-row"><td>int</td><td>enum:PetGrade</td><td>enum:PetGrade</td><td>int</td><td>int</td></tr>
+    </tbody>
+  </table>
+
+  <div class="field-desc" style="margin-top: 24px;">
+    <p>&#x2022; <span class="field-name">Id</span> <span class="field-type">(int)</span>: 합성 규칙 고유 식별자</p>
+    <p>&#x2022; <span class="field-name">SourceGrade</span> <span class="field-type">(enum:PetGrade)</span>: 합성 재료 등급. C=1, B=2, A=3</p>
+    <p>&#x2022; <span class="field-name">TargetGrade</span> <span class="field-type">(enum:PetGrade)</span>: 합성 결과 등급. B=2, A=3, S=4</p>
+    <p>&#x2022; <span class="field-name">RequiredCount</span> <span class="field-type">(int)</span>: 합성에 필요한 만렙 펫 수. C→B: 4, B→A: 3, A→S: 2</p>
+    <p>&#x2022; <span class="field-name">BonusFeedAmount</span> <span class="field-type">(int)</span>: 합성 시 보너스로 지급되는 펫 먹이 수량</p>
+  </div>
+  <div class="page-number">25</div>
+</div>
+
+<!-- PAGE 26: DATA TABLE - PetCraft -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title"><span style="text-decoration:underline">PetCraft</span> (펫 제작 테이블)</div>
+  <div class="page-subtitle"></div>
+
+  <table class="data-table" style="max-width: 900px;">
+    <thead>
+      <tr><th>Id</th><th>ResultPetId</th><th>ResultGrade</th><th>Material1PetId</th><th>Material2PetId</th></tr>
+    </thead>
+    <tbody>
+      <tr class="type-row"><td>A</td><td>A</td><td>A</td><td>A</td><td>A</td></tr>
+      <tr class="field-row"><td>int</td><td>int</td><td>enum:PetGrade</td><td>int</td><td>int</td></tr>
+    </tbody>
+  </table>
+
+  <div class="field-desc" style="margin-top: 24px;">
+    <p>&#x2022; <span class="field-name">Id</span> <span class="field-type">(int)</span>: 제작 레시피 고유 식별자</p>
+    <p>&#x2022; <span class="field-name">ResultPetId</span> <span class="field-type">(int)</span>: 제작 결과 SS등급 펫의 고유 Id (PetMaster 테이블 참조)</p>
+    <p>&#x2022; <span class="field-name">ResultGrade</span> <span class="field-type">(enum:PetGrade)</span>: 결과 등급. SS=5 고정</p>
+    <p>&#x2022; <span class="field-name">Material1PetId</span> <span class="field-type">(int)</span>: 제작 재료 1번째 S등급 펫의 고유 Id. 만강 상태 필요</p>
+    <p>&#x2022; <span class="field-name">Material2PetId</span> <span class="field-type">(int)</span>: 제작 재료 2번째 S등급 펫의 고유 Id. 만강 상태 필요</p>
+  </div>
+  <div class="page-number">26</div>
+</div>
+
+<!-- PAGE 27: DATA TABLE - PetExchange -->
+<div class="page">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title"><span style="text-decoration:underline">PetExchange</span> (펫 교환소 테이블)</div>
+  <div class="page-subtitle"></div>
+
+  <table class="data-table" style="max-width: 800px;">
+    <thead>
+      <tr><th>Id</th><th>ExchangePetId</th><th>ExchangeGrade</th><th>RequiredFeedAmount</th></tr>
+    </thead>
+    <tbody>
+      <tr class="type-row"><td>A</td><td>A</td><td>A</td><td>A</td></tr>
+      <tr class="field-row"><td>int</td><td>int</td><td>enum:PetGrade</td><td>int</td></tr>
+    </tbody>
+  </table>
+
+  <div class="field-desc" style="margin-top: 24px;">
+    <p>&#x2022; <span class="field-name">Id</span> <span class="field-type">(int)</span>: 교환 항목 고유 식별자</p>
+    <p>&#x2022; <span class="field-name">ExchangePetId</span> <span class="field-type">(int)</span>: 교환 대상 S등급 펫의 고유 Id (PetMaster 테이블 참조)</p>
+    <p>&#x2022; <span class="field-name">ExchangeGrade</span> <span class="field-type">(enum:PetGrade)</span>: 교환 등급. S=4 고정</p>
+    <p>&#x2022; <span class="field-name">RequiredFeedAmount</span> <span class="field-type">(int)</span>: 교환에 필요한 펫 먹이 수량</p>
+  </div>
+
+  <div class="note-box" style="margin-top: 32px;">
+    &#x2022; PetGrade enum: None=0, C=1, B=2, A=3, S=4, SS=5<br>
+    &#x2022; 모든 PetId는 PetMaster 마스터 테이블의 Id를 참조합니다.
+  </div>
+  <div class="page-number">27</div>
+</div>
+
+<!-- PAGE 28: FLOW DIAGRAMS -->
+<div class="page" style="min-height: auto; padding-bottom: 60px;">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="12" r="10" fill="#F5F5F5" stroke="#333" stroke-width="2"/><circle cx="12" cy="10" r="1.5" fill="#333"/><circle cx="20" cy="10" r="1.5" fill="#333"/><path d="M13 15 Q16 18 19 15" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M10 22 Q16 28 22 22" fill="#F5F5F5" stroke="#333" stroke-width="2"/></svg>
+    FANTÔME
+  </div>
+  <div class="page-title">펫 시스템 플로우 다이어그램</div>
+  <div class="page-subtitle">펫 시스템의 전체 유저 플로우, 상태 전이, 클라이언트-서버 통신을 시각화합니다.</div>
+
+  <!-- 1. User Flow -->
+  <div class="mermaid-container">
+    <h3>1. 펫 시스템 전체 접근 경로</h3>
+    <p class="diagram-desc">유저가 펫 시스템의 각 기능에 접근하는 전체 경로를 보여주는 유저 플로우</p>
+    <div class="mermaid">
+flowchart TD
+    lobby(["로비"])
+    shop["상점"]
+    gachaTab["펫 뽑기 탭"]
+    gachaResult["뽑기 결과"]
+    isDuplicate{"중복 펫 여부"}
+    newPet["신규 펫 획득"]
+    autoEnhance["자동 강화"]
+    myInfo["내 정보"]
+    petTab["펫 목록"]
+    selectAction{"기능 선택"}
+    synthesis["합성 화면"]
+    craft["제작 화면"]
+    exchange["교환소 화면"]
+    petDetail["펫 상세 정보"]
+    equip(["장착 완료"])
+
+    lobby -->|"상점 탭"| shop
+    shop -->|"펫 뽑기 탭"| gachaTab
+    gachaTab -->|"1회/10회 뽑기"| gachaResult
+    gachaResult --> isDuplicate
+    isDuplicate -->|"신규 펫"| newPet
+    isDuplicate -->|"중복 펫"| autoEnhance
+    lobby -->|"내 정보 탭"| myInfo
+    myInfo -->|"펫 탭"| petTab
+    petTab --> selectAction
+    selectAction -->|"합성 버튼"| synthesis
+    selectAction -->|"제작 버튼"| craft
+    selectAction -->|"교환소 버튼"| exchange
+    selectAction -->|"펫 아이콘 터치"| petDetail
+    petDetail -->|"장착 버튼"| equip
+    </div>
+  </div>
+
+  <!-- 2. State Diagram -->
+  <div class="mermaid-container">
+    <h3>2. 펫 생애주기 상태 전이</h3>
+    <p class="diagram-desc">개별 펫이 획득부터 최종 활용까지 거치는 상태 변화를 보여주는 상태 다이어그램</p>
+    <div class="mermaid">
+stateDiagram-v2
+    [*] --> unowned
+    unowned : 미획득
+    ownedBase : 보유 - 기본
+    enhP1 : 강화 +1
+    enhP2 : 강화 +2
+    maxEnh : 만강 MAX
+    equipped : 장착 중
+    synthMat : 합성 재료 소멸
+    craftMat : 제작 재료 소멸
+    ssCrafted : SS 제작 완성
+
+    unowned --> ownedBase : 뽑기, 합성, 교환 획득
+    ownedBase --> maxEnh : C등급 기본이 만강
+    ownedBase --> enhP1 : 중복 뽑기 BAS
+    enhP1 --> enhP2 : 중복 뽑기 S만
+    enhP1 --> maxEnh : BA 만강 도달
+    enhP2 --> maxEnh : S 만강 도달
+
+    ownedBase --> equipped : 장착
+    enhP1 --> equipped : 장착
+    enhP2 --> equipped : 장착
+    maxEnh --> equipped : 장착
+    equipped --> ownedBase : 해제
+
+    maxEnh --> synthMat : 합성 투입
+    maxEnh --> craftMat : SS제작 투입
+    unowned --> ssCrafted : SS 제작 완성
+
+    synthMat --> [*]
+    craftMat --> [*]
+    </div>
+  </div>
+
+  <!-- 2-1. State supplement -->
+  <div class="mermaid-container">
+    <h3>2-1. 만강 펫 중복 뽑기 시 분기</h3>
+    <p class="diagram-desc">이미 만강 상태인 펫이 중복 뽑기될 경우의 상태 전이 (보조 다이어그램)</p>
+    <div class="mermaid">
+stateDiagram-v2
+    [*] --> gachaResult
+    gachaResult : 뽑기 결과
+    newPetGet : 신규 펫 획득
+    autoEnh : 자동 강화
+    feedConvert : 펫 먹이 변환
+
+    gachaResult --> newPetGet : 미보유 펫
+    gachaResult --> autoEnh : 보유 펫 미만강
+    gachaResult --> feedConvert : 보유 펫 이미 만강
+
+    newPetGet --> [*]
+    autoEnh --> [*]
+    feedConvert --> [*]
+    </div>
+  </div>
+
+  <!-- 3. Sequence Diagram -->
+  <div class="mermaid-container">
+    <h3>3. 펫 뽑기 클라이언트-서버 통신</h3>
+    <p class="diagram-desc">펫 뽑기 시 클라이언트와 서버 간의 요청/응답 흐름을 보여주는 시퀀스 다이어그램</p>
+    <div class="mermaid">
+sequenceDiagram
+    participant U as 유저
+    participant C as 클라이언트
+    participant S as 서버
+    participant D as Database
+
+    U->>C: 뽑기 버튼 터치(1회/10회)
+    C->>C: 재화 보유량 사전 검증
+    C->>S: GachaRequest(type, paymentType)
+    S->>S: 재화 검증 및 차감
+    S->>D: 재화 차감 트랜잭션
+    D-->>S: 차감 완료
+    S->>S: 확률 테이블 기반 뽑기 산출
+    S->>S: 중복 펫 여부 확인
+
+    alt 신규 펫
+        S->>D: 펫 신규 추가
+    else 중복 펫(미만강)
+        S->>D: 펫 강화 업데이트
+    else 중복 펫(이미 만강)
+        S->>D: 펫 먹이 변환 처리
+    end
+
+    D-->>S: 저장 완료
+    S-->>C: GachaResponse(resultPets, isNew, enhanceInfo)
+    C->>C: 뽑기 연출 재생
+    C-->>U: 결과 표시(신규/강화/먹이변환)
+    </div>
+  </div>
+
+  <div class="page-number">28</div>
+</div>
+
+</body>
+</html>
